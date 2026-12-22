@@ -5,6 +5,24 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Rent Space Africa — Your next home, found</title>
 <meta name="description" content="Find vacant homes across Africa with honest move-in costs and a verified way to reach the lister. Browsing is free; pay only to unlock a verified contact.">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#0E7C86">
+<link rel="canonical" href="https://rent-space-africa.vercel.app/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Rent Space Africa">
+<meta property="og:title" content="Rent Space Africa — verified rentals across Africa">
+<meta property="og:description" content="Browse verified vacant homes across Africa with honest move-in costs. Free to look; pay only to unlock a verified contact.">
+<meta property="og:url" content="https://rent-space-africa.vercel.app/">
+<meta property="og:locale" content="en">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Rent Space Africa — verified rentals across Africa">
+<meta name="twitter:description" content="Browse verified vacant homes with honest move-in costs. Free to look; pay only to unlock a verified contact.">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"Organization","name":"Rent Space Africa","url":"https://rent-space-africa.vercel.app/","description":"Verified residential rentals across Africa with honest move-in costs and a verified way to reach the lister.","areaServed":{"@type":"Place","name":"Africa"}},
+{"@type":"WebSite","name":"Rent Space Africa","url":"https://rent-space-africa.vercel.app/","inLanguage":"en","potentialAction":{"@type":"SearchAction","target":"https://rent-space-africa.vercel.app/#/ke?q={search_term_string}","query-input":"required name=search_term_string"}}
+]}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -142,6 +160,29 @@
   .coming .flag{font-size:40px}
   .coming h2{font-size:22px;margin:8px 0 6px}
   .loading{padding:50px 0;text-align:center;color:var(--muted)}
+  #app{min-height:78vh}
+  /* ---- skeletons ---- */
+  @keyframes shimmer{0%{background-position:100% 0}100%{background-position:-100% 0}}
+  .skel{background:linear-gradient(90deg,#edf2f1 25%,#e0e8e7 37%,#edf2f1 63%);background-size:300% 100%;animation:shimmer 1.3s ease-in-out infinite;border-radius:10px}
+  .sk-card{background:#fff;border:1px solid var(--border);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow-sm)}
+  .sk-photo{height:160px}
+  .sk-body{padding:14px;display:flex;flex-direction:column;gap:9px}
+  .sk-line{height:12px}.sk-line.lg{height:18px;width:55%}.sk-line.sm{width:40%}.sk-line.md{width:72%}
+  .sk-hero{height:372px;border-radius:var(--r-lg);margin:18px 0 0}
+  .sk-search{height:60px;border-radius:14px;margin:14px 0 6px}
+  .sk-gallery{display:grid;grid-template-columns:2fr 1fr 1fr;grid-template-rows:140px 140px;gap:8px;border-radius:var(--r-lg);overflow:hidden}
+  .sk-gallery .skel:first-child{grid-row:1/3}
+  .sk-panel{height:360px;border-radius:var(--r-lg)}
+  /* ---- lister recruitment band ---- */
+  .recruit{margin:34px 0 0;background:linear-gradient(135deg,var(--teal-800),var(--teal-700));border-radius:var(--r-lg);padding:30px 30px;color:#fff;position:relative;overflow:hidden}
+  .recruit h2{color:#fff;font-size:26px;max-width:18ch;line-height:1.1}
+  .recruit p{color:rgba(255,255,255,.86);max-width:52ch;margin-top:10px;font-size:15px}
+  .recruit-roles{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 20px}
+  .recruit-roles span{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);color:#fff;font-size:13px;font-weight:600;padding:6px 12px;border-radius:999px}
+  .recruit .btn-white{background:#fff;color:var(--teal-800);min-height:48px;padding:0 24px;font-size:15px}
+  .recruit .btn-white:hover{background:#f0f7f6}
+  .recruit .btn-wire{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.4);min-height:48px;padding:0 20px;font-size:15px}
+  .recruit-cta{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
   footer.appfoot{border-top:1px solid var(--border);margin-top:36px;padding:22px 0;color:var(--muted);font-size:12.5px}
   footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
   @media(max-width:760px){
@@ -159,6 +200,9 @@
     .hero-copy p{font-size:15.5px}
     .hero-cta{gap:10px}.hero-cta .btn{flex:1 1 46%}
     .hero-float{display:none}
+    .sk-hero{height:300px}
+    .sk-gallery{grid-template-columns:1fr 1fr;grid-template-rows:120px 120px}.sk-gallery .skel:first-child{grid-column:1/3;grid-row:auto;height:170px}
+    .recruit{padding:24px 20px}.recruit h2{font-size:22px}
   }
 </style>
 </head>
@@ -319,7 +363,7 @@ function updatePill(){ const c=CO(STATE.country); document.getElementById('pillF
 
 async function renderHome(code){
   STATE.country=code; updatePill();
-  app.innerHTML='<div class="wrap" style="padding:14px 0 40px"><div class="searchrow" id="sr"></div><div class="loading">Loading vacancies…</div></div>';
+  app.innerHTML=`<div class="wrap" style="padding:0 0 40px"><div class="skel sk-hero"></div><div class="skel sk-search"></div><div class="sec-head"><div class="skel sk-line lg" style="width:230px;height:22px"></div></div><div class="grid">${[0,1,2,3,4,5].map(()=>'<div class="sk-card"><div class="skel sk-photo"></div><div class="sk-body"><div class="skel sk-line lg"></div><div class="skel sk-line md"></div><div class="skel sk-line sm"></div></div></div>').join('')}</div></div>`;
   await Promise.all([loadMarkets(),loadFx()]);
   const c=CO(code); if(!c){ location.hash='#/ke'; return; }
   updatePill();
@@ -342,18 +386,20 @@ async function renderHome(code){
   }
 
   const {data:listings}=await db.from('listings')
-    .select('id,title,rent_amount_cents,rent_currency,billing_period,area_sqm,bedrooms,furnished,unlock_price_usd_cents,last_confirmed_at,properties(location_nodes(name))')
+    .select('id,title,rent_amount_cents,rent_currency,billing_period,area_sqm,bedrooms,furnished,unlock_price_usd_cents,last_confirmed_at,photos,area_label,locations:area_id(name),properties(location_nodes(name))')
     .eq('market_id',mId(code)).eq('status','live').order('last_confirmed_at',{ascending:false});
-  const realAreas=[...new Set((listings||[]).map(l=>l.properties&&l.properties.location_nodes?l.properties.location_nodes.name:'').filter(Boolean))];
+  const locOf=l=>(l.locations&&l.locations.name)||l.area_label||(l.properties&&l.properties.location_nodes?l.properties.location_nodes.name:'');
+  const realAreas=[...new Set((listings||[]).map(locOf).filter(Boolean))];
   const cityOpts=[...realAreas, ...c.cities.filter(ci=>!realAreas.includes(ci))];
   const cards=(listings||[]).map(l=>{
-    const loc=l.properties&&l.properties.location_nodes?l.properties.location_nodes.name:'';
+    const loc=locOf(l);
+    const ph=(l.photos&&l.photos.length)?`background-image:url('${esc(l.photos[0])}')`:`background:${grad(l.id)}`;
     const f=fresh(l.last_confirmed_at);
     return `<a class="card" data-loc="${esc((loc+' '+l.title).toLowerCase())}" data-type="${esc(homeType(l).toLowerCase())}" href="#/${code.toLowerCase()}/listing/${l.id}">
-      <div class="photo" style="background:${grad(l.id)}"><span class="tag">${esc(homeType(l))}</span>${f?`<span class="fresh"><span class="dot"></span> Confirmed ${f}</span>`:''}</div>
+      <div class="photo" style="${ph}"><span class="tag">${esc(homeType(l))}</span>${f?`<span class="fresh"><span class="dot"></span> Confirmed ${f}</span>`:''}</div>
       <div class="body"><div class="rent">${money(l.rent_amount_cents,l.rent_currency)} <span>/${esc(l.billing_period)}</span></div>
       <div class="loc">${esc(l.title)}</div>
-      <div class="meta"><span>📍 ${esc(loc)}</span>${l.area_sqm?`<span><b>~${Math.round(l.area_sqm)}m²</b></span>`:''}</div>
+      <div class="meta"><span>📍 ${esc(loc||'See listing')}</span>${l.area_sqm?`<span><b>~${Math.round(l.area_sqm)}m²</b></span>`:''}</div>
       <div class="foot"><div class="unlock">Unlock contact<b>${usd(l.unlock_price_usd_cents)}</b></div><div class="cta">View home →</div></div></div></a>`;
   }).join('');
   app.innerHTML=`<div class="wrap" style="padding:0 0 40px">
@@ -369,7 +415,7 @@ async function renderHome(code){
           <p>Browse verified vacancies with honest move-in costs. Looking is always free. You pay just US$2 to unlock a verified contact when a home fits.</p>
           <div class="hero-cta">
             <button class="btn btn-primary" onclick="document.getElementById('results').scrollIntoView({behavior:'smooth'})">Browse vacancies →</button>
-            <a class="btn btn-ghost" href="#/list">List your home &amp; earn</a>
+            <a class="btn btn-ghost" href="portal.html">List your home &amp; earn</a>
           </div>
           <div class="hero-chips"><span>Verified contacts</span><span>Honest move-in totals</span><span>Free to browse</span></div>
         </div>
@@ -377,7 +423,21 @@ async function renderHome(code){
     </section>
     ${srch(cityOpts)}
     <div class="sec-head" id="results"><div><div class="eyebrow">Freshly confirmed</div><h2>Available now in ${esc(c.name)}</h2></div><span class="muted" style="font-size:13px" id="count">${(listings||[]).length} ${(listings||[]).length===1?'home':'homes'}</span></div>
-    <div class="grid" id="grid">${cards||'<div class="coming"><h2 style="font-size:18px">No live vacancies here yet</h2><p>Check back soon, or switch city.</p></div>'}</div></div>`;
+    <div class="grid" id="grid">${cards||'<div class="coming"><h2 style="font-size:18px">No live vacancies here yet</h2><p>Check back soon, or switch city.</p></div>'}</div>
+    ${recruitBand(c)}</div>`;
+}
+
+function recruitBand(c){
+  return `<section class="recruit">
+    <div class="eyebrow" style="color:#fff;opacity:.85">For agents, landlords &amp; caretakers</div>
+    <h2>Is your vacant home missing from ${esc(c.name)}?</h2>
+    <p>If you manage or own homes to let, your listing should be here. Post it free, keep control of your contact, and earn a share every time a renter unlocks it. Only serious, paying enquiries reach you.</p>
+    <div class="recruit-roles"><span>Agents</span><span>Landlords</span><span>Caretakers</span><span>Property managers</span><span>Developers</span><span>Hostel &amp; BnB owners</span></div>
+    <div class="recruit-cta">
+      <a class="btn btn-white" href="portal.html">Add your listing — it's free →</a>
+      <a class="btn btn-wire" href="portal.html">Already a partner? Log in</a>
+    </div>
+  </section>`;
 }
 
 function doFilter(){
@@ -394,20 +454,21 @@ function doFilter(){
 
 async function renderDetail(code,id){
   STATE.country=code.toUpperCase(); updatePill();
-  app.innerHTML='<div class="wrap"><div class="loading">Loading home…</div></div>';
+  app.innerHTML=`<div class="wrap" style="padding:18px 0 40px"><div class="skel sk-line sm" style="height:13px;margin-bottom:16px"></div><div class="detail"><div><div class="sk-gallery">${[0,1,2,3,4].map(()=>'<div class="skel"></div>').join('')}</div><div class="skel sk-line lg" style="height:28px;margin:18px 0 8px"></div><div class="skel sk-line md"></div><div class="skel sk-line" style="margin-top:18px"></div><div class="skel sk-line md" style="margin-top:9px"></div></div><div><div class="skel sk-panel"></div></div></div></div>`;
   await Promise.all([loadMarkets(),loadFx()]);
   const {data:l}=await db.from('listings')
-    .select('id,market_id,title,description,rent_amount_cents,rent_currency,billing_period,area_sqm,bedrooms,bathrooms,furnished,deposit_cents,advance_months,move_in_total_cents,available_from,unlock_price_usd_cents,last_confirmed_at,properties(location_nodes(name)),listing_charges(label,amount_cents,currency,recurring,basis,sort),listing_amenities(amenity)')
+    .select('id,market_id,title,description,rent_amount_cents,rent_currency,billing_period,area_sqm,bedrooms,bathrooms,furnished,deposit_cents,advance_months,move_in_total_cents,available_from,unlock_price_usd_cents,last_confirmed_at,photos,area_label,locations:area_id(name),properties(location_nodes(name)),listing_charges(label,amount_cents,currency,recurring,basis,sort),listing_amenities(amenity)')
     .eq('id',id).eq('status','live').maybeSingle();
   if(!l){ app.innerHTML='<div class="wrap" style="padding:40px 0"><h1 style="font-size:26px">Home not found</h1><p style="margin-top:8px"><a href="#/'+esc(code)+'" style="color:var(--teal-700);font-weight:600">← Back to results</a></p></div>'; return; }
-  const loc=l.properties&&l.properties.location_nodes?l.properties.location_nodes.name:'';
+  const loc=(l.locations&&l.locations.name)||l.area_label||(l.properties&&l.properties.location_nodes?l.properties.location_nodes.name:'');
   const cur=l.rent_currency;
   const charges=(l.listing_charges||[]).slice().sort((a,b)=>a.sort-b.sort);
   const amenities=(l.listing_amenities||[]).map(a=>a.amenity);
   const f=fresh(l.last_confirmed_at);
   const rows=[['Monthly rent','billed '+l.billing_period,l.rent_amount_cents],['Advance rent',l.advance_months+' month',l.rent_amount_cents*l.advance_months],['Rent deposit','refundable',l.deposit_cents]]
     .concat(charges.filter(c=>!c.recurring||c.amount_cents>0).map(c=>[c.label,c.basis||(c.recurring?'per month':''),c.amount_cents]));
-  const gallery=[0,1,2,3,4].map(i=>`<div class="photo" style="background:${grad(l.id+':'+i)}">${i===0?'<span class="tag">Photos by the lister</span>':''}</div>`).join('');
+  const pics=(l.photos&&l.photos.length)?l.photos:[];
+  const gallery=[0,1,2,3,4].map(i=>{const bg=pics[i]?`background-image:url('${esc(pics[i])}')`:`background:${grad(l.id+':'+i)}`;return `<div class="photo" style="${bg}">${i===0?'<span class="tag">Photos by the lister</span>':''}</div>`;}).join('');
   app.innerHTML=`<div class="wrap" style="padding:18px 0 40px">
     <div class="muted" style="font-size:13px;margin-bottom:14px"><a href="#/${esc(code)}" style="color:var(--teal-700);font-weight:600">← Back to results</a> · ${esc(loc)}</div>
     <div class="detail"><div>
@@ -473,7 +534,17 @@ function backToPanel(){ document.getElementById('unlock').innerHTML=panelHTML(wi
 function openCountry(){ document.getElementById('scrim').classList.add('on'); document.getElementById('countryModal').classList.add('on'); document.getElementById('csearch').value=''; renderCountryList(); setTimeout(()=>document.getElementById('csearch').focus(),30); }
 function openMenu(){ document.getElementById('scrim').classList.add('on'); document.getElementById('drawer').classList.add('on'); }
 function closeOverlays(){ document.getElementById('scrim').classList.remove('on'); document.getElementById('countryModal').classList.remove('on'); document.getElementById('drawer').classList.remove('on'); }
-function pickCountry(code){ closeOverlays(); location.hash='#/'+code.toLowerCase(); }
+function pickCountry(code){ try{localStorage.setItem('rsa_country',code.toUpperCase());}catch(e){} closeOverlays(); location.hash='#/'+code.toLowerCase(); }
+async function detectCountry(){
+  try{ const saved=localStorage.getItem('rsa_country'); if(saved&&CO(saved)) return saved; }catch(e){}
+  try{
+    const ctrl=new AbortController(); const t=setTimeout(()=>ctrl.abort(),2500);
+    const r=await fetch('https://get.geojs.io/v1/ip/country.json',{signal:ctrl.signal}); clearTimeout(t);
+    const j=await r.json(); const cc=((j&&j.country)||'').toUpperCase();
+    if(cc&&CO(cc)) return cc;
+  }catch(e){}
+  return 'KE';
+}
 function renderCountryList(){
   const q=(document.getElementById('csearch').value||'').toLowerCase().trim();
   const match=c=>!q||c.name.toLowerCase().includes(q)||c.currency.toLowerCase().includes(q)||c.cities.some(ci=>ci.toLowerCase().includes(q));
@@ -515,7 +586,7 @@ function renderList(){
     <div class="dsec"><h3>Post in minutes</h3><p>Add the home, the honest rent and move-in costs, and photos. Confirm it is still vacant and it goes live.</p></div>
     <div class="dsec"><h3>Only serious enquiries</h3><p>Because renters pay a small fee to unlock your contact, you get fewer time-wasters and more ready movers.</p></div>
     <div class="dsec"><h3>Fair partner earnings</h3><p>Verified listers share in the unlock revenue on their homes. Keep listings fresh to stay near the top.</p></div>
-    <div style="margin-top:18px"><a class="btn btn-primary" href="#/ke">See how listings look →</a></div>
+    <div style="margin-top:18px;display:flex;gap:12px;flex-wrap:wrap"><a class="btn btn-primary" href="portal.html">Create your free account →</a><a class="btn btn-ghost" href="#/ke">See how listings look</a></div>
   </div>`;
 }
 function router(){
@@ -532,7 +603,13 @@ function router(){
 window.openCountry=openCountry;window.openMenu=openMenu;window.closeOverlays=closeOverlays;window.pickCountry=pickCountry;
 window.renderCountryList=renderCountryList;window.doFilter=doFilter;window.flow=flow;window.backToPanel=backToPanel;
 window.addEventListener('hashchange',router);
-router();
+async function init(){
+  const h=(location.hash||'').replace(/^#/,'');
+  const parts=h.split('/').filter(Boolean);
+  if(parts.length===0){ const code=await detectCountry(); location.hash='#/'+code.toLowerCase(); return; }
+  router();
+}
+init();
 </script>
 </body>
 </html>
