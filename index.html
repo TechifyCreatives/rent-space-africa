@@ -38,18 +38,23 @@
   .menu-btn{width:38px;height:38px;border-radius:10px;border:1px solid var(--border-strong);background:#fff;display:none;place-items:center;font-size:17px;color:var(--ink)}
   .menu-btn:hover{border-color:var(--teal)}
   /* ---- hero ---- */
-  .hero{padding:24px 0 6px}
-  .hero .eyebrow{margin-bottom:6px}
-  .hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:30px;align-items:center}
-  .hero-copy h1{font-size:33px;line-height:1.08;max-width:15ch}
-  .hero-copy p{font-size:15px;color:var(--body);margin-top:10px;max-width:48ch}
-  .hero-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:15px}
-  .hero-chips span{font-size:12.5px;font-weight:600;color:var(--teal-800);background:var(--teal-50);border-radius:999px;padding:6px 12px}
-  .hero-art{position:relative;border-radius:var(--r-lg);overflow:hidden;min-height:234px;box-shadow:var(--shadow)}
-  .hero-art svg{display:block;width:100%;height:100%;min-height:234px}
-  .hero-float{position:absolute;background:#fff;border-radius:12px;box-shadow:var(--shadow);padding:9px 12px;font-size:12.5px;color:var(--body)}
-  .hero-float.one{left:14px;bottom:14px}
-  .hero-float.two{right:14px;top:14px;display:flex;align-items:center;gap:7px;font-weight:700;color:var(--green)}
+  .hero{position:relative;overflow:hidden;border-radius:var(--r-lg);background:linear-gradient(115deg,#E7F1F0,var(--bg) 58%);border:1px solid var(--border);box-shadow:var(--shadow-sm);margin:18px 0 0;min-height:372px;display:flex;align-items:center}
+  .hero-photo{position:absolute;top:0;right:0;bottom:0;width:64%;overflow:hidden;-webkit-mask-image:linear-gradient(to right,transparent 0%,rgba(0,0,0,.35) 24%,#000 60%);mask-image:linear-gradient(to right,transparent 0%,rgba(0,0,0,.35) 24%,#000 60%)}
+  .hero-photo svg,.hero-photo .bg{position:absolute;inset:0;width:100%;height:100%}
+  .hero-photo .bg{background-size:cover;background-position:center}
+  .hero-inner{position:relative;z-index:2;padding:48px 46px 44px;max-width:596px}
+  .hero .eyebrow{margin-bottom:13px}
+  .hero-copy h1{font-size:44px;line-height:1.03;max-width:15ch;letter-spacing:-.022em}
+  .hero-copy h1 em{font-style:normal;color:var(--teal)}
+  .hero-copy p{font-size:16.5px;color:var(--body);margin-top:15px;max-width:43ch;line-height:1.5}
+  .hero-cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+  .hero-cta .btn{min-height:52px;padding:0 26px;font-size:15px;border-radius:13px}
+  .hero-chips{display:flex;flex-wrap:wrap;gap:18px;margin-top:24px}
+  .hero-chips span{font-size:13px;font-weight:600;color:var(--body);display:flex;align-items:center;gap:8px}
+  .hero-chips span::before{content:'✓';width:18px;height:18px;border-radius:50%;background:var(--green-50);color:var(--green);display:grid;place-items:center;font-size:11px;font-weight:700;flex:0 0 auto}
+  .hero-float{position:absolute;z-index:3;background:#fff;border-radius:14px;box-shadow:var(--shadow);padding:11px 14px;font-size:13px;color:var(--body)}
+  .hero-float.one{right:22px;bottom:22px}
+  .hero-float.two{right:22px;top:22px;display:flex;align-items:center;gap:8px;font-weight:700;color:var(--green)}
   /* ---- compact search ---- */
   .searchrow{display:grid;grid-template-columns:1.3fr 1fr 1fr auto;gap:8px;background:#fff;border:1px solid var(--border-strong);border-radius:14px;padding:7px;box-shadow:var(--shadow-sm);margin:14px 0 6px}
   .fld{padding:7px 11px;border-radius:10px;min-width:0}
@@ -147,10 +152,13 @@
     .brand small{display:none}
     .navlinks{display:none}
     .menu-btn{display:grid}
-    .hero-grid{grid-template-columns:1fr;gap:16px}
-    .hero-copy h1{font-size:24px}
-    .hero-art{min-height:168px}.hero-art svg{min-height:168px}
-    .hero{padding:16px 0 4px}
+    .hero{flex-direction:column;align-items:stretch;min-height:auto;margin:14px 0 0}
+    .hero-photo{position:relative;width:100%;height:170px;-webkit-mask-image:linear-gradient(to bottom,#000 50%,transparent);mask-image:linear-gradient(to bottom,#000 50%,transparent)}
+    .hero-inner{padding:6px 20px 24px;max-width:none}
+    .hero-copy h1{font-size:30px}
+    .hero-copy p{font-size:15.5px}
+    .hero-cta{gap:10px}.hero-cta .btn{flex:1 1 46%}
+    .hero-float{display:none}
   }
 </style>
 </head>
@@ -202,6 +210,8 @@
 const SUPABASE_URL='https://xeuapxejectnljbkypsq.supabase.co';
 const SUPABASE_KEY='sb_publishable_Bb-RDdF04HzdwPaODpPB5g_WkMLmaIz';
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:false}});
+// drop a real photo URL here (e.g. a listing photo or a hosted image) and the hero uses it, fading left to right
+const HERO_PHOTO_URL='';
 
 // --- every African country: code,name,flag,currency,region,cities ---
 const REGIONS={N:'North Africa',W:'West Africa',C:'Central Africa',E:'East Africa',S:'Southern Africa'};
@@ -273,11 +283,27 @@ function money(c,cur){return (cur||'')+' '+new Intl.NumberFormat('en-KE',{maximu
 function usd(c){return 'US$'+(((c||0)/100).toFixed(2));}
 function homeType(l){const b=l.bedrooms||0;const base=b===0?'Bedsitter':(b>=3?'3+ Bedroom':b+' Bedroom');return l.furnished?base+' · Furnished':base;}
 function heroArt(){
-  const b=[[18,150,66,150],[96,112,58,188],[164,174,52,126],[228,92,64,208],[304,158,56,142],[372,122,62,178],[444,170,58,130]];
-  let rects='',wins='';
-  b.forEach(([x,y,w,h])=>{ rects+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4"/>`;
-    for(let wy=y+14; wy<y+h-12; wy+=22){ for(let wx=x+10; wx<x+w-12; wx+=18){ if((wx*7+wy*13)%10<7) wins+=`<rect x="${wx}" y="${wy}" width="8" height="11" rx="1"/>`; } } });
-  return `<svg viewBox="0 0 520 300" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E7C86"/><stop offset="1" stop-color="#0A5C64"/></linearGradient><radialGradient id="glow"><stop offset="0" stop-color="#E8900C" stop-opacity=".85"/><stop offset="1" stop-color="#E8900C" stop-opacity="0"/></radialGradient></defs><rect width="520" height="300" fill="url(#sky)"/><circle cx="406" cy="72" r="54" fill="url(#glow)"/><circle cx="406" cy="72" r="20" fill="#F7D488"/><g fill="#083F45">${rects}</g><g fill="#F5C86B">${wins}</g></svg>`;
+  // if a real hero photo is set, use it; else a warm golden-hour city scene
+  if(HERO_PHOTO_URL) return `<div class="bg" style="background-image:url('${HERO_PHOTO_URL}')"></div>`;
+  const far=[[0,250,70],[70,232,62],[132,262,80],[212,236,66],[278,256,72],[350,240,60],[410,260,76],[486,236,64],[550,258,80],[620,246,30]];
+  const near=[[296,150,80,270],[382,94,72,326],[458,172,86,248],[548,118,74,302],[624,200,16,220]];
+  let farR=far.map(([x,y,w])=>`<rect x="${x}" y="${y}" width="${w}" height="${420-y}" rx="2"/>`).join('');
+  let bld='',win='';
+  near.forEach(([x,y,w,h])=>{ bld+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3"/>`;
+    for(let wy=y+18; wy<y+h-16; wy+=24){ for(let wx=x+12; wx<x+w-14; wx+=20){ const lit=((wx*5+wy*11)%10)<6; win+=`<rect x="${wx}" y="${wy}" width="9" height="13" rx="1.5" fill="${lit?'#F7C86B':'#123C42'}" opacity="${lit?(0.7+((wx+wy)%3)*0.1):0.6}"/>`; } } });
+  return `<svg viewBox="0 0 640 420" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+   <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0C4F5E"/><stop offset=".42" stop-color="#2C7F82"/><stop offset=".72" stop-color="#E29A4A"/><stop offset="1" stop-color="#F7C65F"/></linearGradient>
+    <radialGradient id="sun" cx="68%" cy="70%" r="46%"><stop offset="0" stop-color="#FFE7B0" stop-opacity=".95"/><stop offset=".4" stop-color="#F6B85A" stop-opacity=".5"/><stop offset="1" stop-color="#F6B85A" stop-opacity="0"/></radialGradient>
+   </defs>
+   <rect width="640" height="420" fill="url(#sky)"/>
+   <rect width="640" height="420" fill="url(#sun)"/>
+   <circle cx="436" cy="292" r="30" fill="#FFE6AE" opacity=".9"/>
+   <rect y="300" width="640" height="12" fill="#F2B861" opacity=".22"/>
+   <g fill="#0B3D45" opacity=".55">${farR}</g>
+   <g fill="#072D33">${bld}</g>
+   <g>${win}</g>
+  </svg>`;
 }
 function fresh(iso){if(!iso)return null;const h=Math.floor((Date.now()-new Date(iso))/3.6e6);if(h<1)return'less than an hour ago';if(h<24)return h+'h ago';const d=Math.floor(h/24);return d===1?'yesterday':d+' days ago';}
 function esc(s){return (s==null?'':String(s)).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
@@ -332,18 +358,25 @@ async function renderHome(code){
   }).join('');
   app.innerHTML=`<div class="wrap" style="padding:0 0 40px">
     <section class="hero">
-      <div class="hero-grid">
+      <div class="hero-photo">${heroArt()}
+        <div class="hero-float two"><span class="dot"></span> Verified contact</div>
+        <div class="hero-float one"><b style="font-family:var(--serif);font-size:15px;color:var(--ink)">US$2</b> <span class="muted">to unlock</span></div>
+      </div>
+      <div class="hero-inner">
         <div class="hero-copy">
-          <div class="eyebrow">Rentals across Africa</div>
-          <h1>Vacant homes to rent in ${esc(c.name)}</h1>
-          <p>Browse verified vacancies with real move-in costs. Browsing is free, you pay US$2 only to unlock a verified contact.</p>
+          <div class="eyebrow">Rentals across ${esc(c.name)}</div>
+          <h1>Find your next <em>home</em> in ${esc(c.name)}</h1>
+          <p>Browse verified vacancies with honest move-in costs. Looking is always free. You pay just US$2 to unlock a verified contact when a home fits.</p>
+          <div class="hero-cta">
+            <button class="btn btn-primary" onclick="document.getElementById('results').scrollIntoView({behavior:'smooth'})">Browse vacancies →</button>
+            <a class="btn btn-ghost" href="#/list">List your home &amp; earn</a>
+          </div>
           <div class="hero-chips"><span>Verified contacts</span><span>Honest move-in totals</span><span>Free to browse</span></div>
         </div>
-        <div class="hero-art">${heroArt()}<div class="hero-float two"><span class="dot"></span> Verified contact</div><div class="hero-float one"><b style="font-family:var(--serif);font-size:15px;color:var(--ink)">US$2</b> <span class="muted">to unlock</span></div></div>
       </div>
-      ${srch(cityOpts)}
     </section>
-    <div class="sec-head"><div><div class="eyebrow">Freshly confirmed</div><h2>Available now in ${esc(c.name)}</h2></div><span class="muted" style="font-size:13px" id="count">${(listings||[]).length} ${(listings||[]).length===1?'home':'homes'}</span></div>
+    ${srch(cityOpts)}
+    <div class="sec-head" id="results"><div><div class="eyebrow">Freshly confirmed</div><h2>Available now in ${esc(c.name)}</h2></div><span class="muted" style="font-size:13px" id="count">${(listings||[]).length} ${(listings||[]).length===1?'home':'homes'}</span></div>
     <div class="grid" id="grid">${cards||'<div class="coming"><h2 style="font-size:18px">No live vacancies here yet</h2><p>Check back soon, or switch city.</p></div>'}</div></div>`;
 }
 
