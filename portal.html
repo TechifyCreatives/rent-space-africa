@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Partner Portal · Rent Space Africa</title>
+<meta name="description" content="List vacant homes, manage your listings and track your earnings on Rent Space Africa.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --teal:#0E7C86;--teal-700:#0A5C64;--teal-800:#083F45;--teal-50:#E8F3F3;--teal-100:#D2E9E9;
+    --amber:#E8900C;--amber-50:#FBF0DC;--ink:#0B2124;--body:#47565A;--muted:#78898A;
+    --bg:#F5F8F7;--surface:#FFF;--border:#E3EAE9;--border-strong:#CFDAD9;
+    --green:#12805C;--green-50:#E4F4EE;--red:#C4421C;--red-50:#FBE9E3;
+    --shadow-sm:0 1px 2px rgba(11,33,36,.06);--shadow:0 6px 24px rgba(11,33,36,.08);--shadow-lg:0 18px 48px rgba(11,33,36,.18);
+    --r:14px;--r-lg:20px;--sans:'Figtree',system-ui,sans-serif;--serif:'Fraunces',Georgia,serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:var(--sans);background:var(--bg);color:var(--body);line-height:1.5;-webkit-font-smoothing:antialiased}
+  h1,h2,h3,h4{font-family:var(--serif);color:var(--ink);font-weight:600;line-height:1.14;letter-spacing:-.01em}
+  a{color:inherit;text-decoration:none}button{font-family:inherit;cursor:pointer;border:none;background:none}
+  .wrap{max-width:1100px;margin:0 auto;padding:0 18px}
+  .topbar{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
+  .topbar-in{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:9px 18px}
+  .brand{display:flex;align-items:center;gap:8px;font-family:var(--serif);font-weight:600;font-size:17px;color:var(--ink)}
+  .brand .mark{width:27px;height:27px;border-radius:8px;background:linear-gradient(135deg,var(--teal),var(--teal-700));display:grid;place-items:center;color:#fff;font-size:15px;font-weight:700}
+  .brand small{font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--teal);font-weight:600;display:block}
+  .top-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+  .top-site{font-size:13.5px;font-weight:600;color:var(--teal-700);padding:7px 12px;border-radius:9px}
+  .top-site:hover{background:var(--teal-50)}
+  .avatar{width:34px;height:34px;border-radius:50%;background:var(--teal-50);color:var(--teal-700);display:grid;place-items:center;font-weight:700;font-size:14px;overflow:hidden}
+  .avatar img{width:100%;height:100%;object-fit:cover}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:11px;font-weight:600;font-size:14.5px;transition:.16s}
+  .btn-primary{background:var(--teal);color:#fff;box-shadow:0 4px 14px rgba(14,124,134,.28)}.btn-primary:hover{background:var(--teal-700)}
+  .btn-ghost{background:#fff;color:var(--ink);border:1px solid var(--border-strong)}.btn-ghost:hover{border-color:var(--teal)}
+  .btn-danger{background:var(--red-50);color:var(--red);border:1px solid #F0C9BD}.btn-danger:hover{background:#F6DACF}
+  .btn-sm{min-height:36px;padding:0 13px;font-size:13px;border-radius:9px}
+  .eyebrow{font-size:11.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--teal)}
+  .muted{color:var(--muted)}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px rgba(18,128,92,.18);display:inline-block}
+  /* ---- auth ---- */
+  .auth-shell{min-height:calc(100vh - 54px);display:grid;place-items:center;padding:28px 18px}
+  .auth-card{width:100%;max-width:430px;background:#fff;border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--shadow);padding:30px 28px}
+  .auth-card h1{font-size:25px;margin-bottom:4px}
+  .auth-card .sub{font-size:14px;color:var(--body);margin-bottom:20px}
+  .lbl{display:block;font-size:12.5px;font-weight:700;color:var(--ink);margin-top:14px}
+  .inp{width:100%;min-height:46px;border:1px solid var(--border-strong);border-radius:11px;padding:0 13px;font-family:inherit;font-size:15px;color:var(--ink);margin-top:6px;display:block;background:#fff}
+  .inp:focus{outline:none;border-color:var(--teal)}
+  textarea.inp{padding:11px 13px;min-height:92px;resize:vertical;line-height:1.5}
+  select.inp{appearance:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2378898A' stroke-width='1.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 14px center}
+  .auth-switch{text-align:center;font-size:13.5px;margin-top:18px;color:var(--body)}
+  .auth-switch b{color:var(--teal-700);cursor:pointer}
+  .note{font-size:12.5px;padding:10px 12px;border-radius:10px;margin-top:12px}
+  .note-err{background:var(--red-50);color:var(--red)}.note-ok{background:var(--green-50);color:var(--green)}.note-info{background:var(--amber-50);color:#9a5e07}
+  /* ---- dashboard ---- */
+  .dash{padding:22px 0 60px}
+  .dhead{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:6px}
+  .dhead h1{font-size:26px}
+  .tabs{display:flex;gap:4px;border-bottom:1px solid var(--border);margin:16px 0 20px;overflow-x:auto}
+  .tab{padding:11px 15px;font-weight:600;font-size:14.5px;color:var(--muted);border-bottom:2px solid transparent;white-space:nowrap}
+  .tab.on{color:var(--teal-800);border-bottom-color:var(--teal)}
+  .tab:hover{color:var(--ink)}
+  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:15px}
+  .lcard{background:#fff;border:1px solid var(--border);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow-sm);display:flex;flex-direction:column}
+  .lcard .ph{height:150px;background-size:cover;background-position:center;position:relative}
+  .lcard .ph .st{position:absolute;left:10px;top:10px;font-size:11px;font-weight:700;padding:4px 9px;border-radius:7px}
+  .st-live{background:var(--green-50);color:var(--green)}.st-draft{background:#EEF1F1;color:var(--muted)}.st-paused{background:var(--amber-50);color:#9a5e07}
+  .lcard .lb{padding:12px 14px;display:flex;flex-direction:column;gap:6px;flex:1}
+  .lcard .rent{font-family:var(--serif);font-weight:600;font-size:18px;color:var(--ink)}
+  .lcard .ttl{font-size:14px;color:var(--body);font-weight:500}
+  .lcard .lrow{display:flex;gap:8px;margin-top:auto;padding-top:10px;border-top:1px dashed var(--border)}
+  .stat-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-bottom:20px}
+  .stat{background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:16px 18px}
+  .stat .k{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .stat .v{font-family:var(--serif);font-size:26px;color:var(--ink);font-weight:600;margin-top:4px}
+  .stat .v small{font-size:13px;font-weight:500;color:var(--muted)}
+  .panel{background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:20px 22px;margin-bottom:16px}
+  .panel h3{font-size:17px;margin-bottom:12px}
+  table.tbl{width:100%;border-collapse:collapse}
+  table.tbl th{text-align:left;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:8px 10px;border-bottom:1px solid var(--border)}
+  table.tbl td{padding:10px;border-bottom:1px solid var(--border);font-size:13.5px;vertical-align:middle}
+  .pill{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:999px}
+  .pill-active{background:var(--green-50);color:var(--green)}.pill-deactivated{background:#EEF1F1;color:var(--muted)}.pill-blocked{background:var(--red-50);color:var(--red)}.pill-admin{background:var(--teal-50);color:var(--teal-700)}
+  .empty{text-align:center;padding:40px 20px;color:var(--muted);border:1px dashed var(--border-strong);border-radius:var(--r);background:#fff}
+  /* ---- modal ---- */
+  .scrim{position:fixed;inset:0;background:rgba(11,33,36,.46);z-index:90;display:none}.scrim.on{display:block}
+  .modal{position:fixed;z-index:100;left:50%;top:34px;transform:translateX(-50%);width:min(680px,94vw);max-height:90vh;background:#fff;border-radius:18px;box-shadow:var(--shadow-lg);display:none;flex-direction:column;overflow:hidden}
+  .modal.on{display:flex}
+  .mhead{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+  .mhead h3{font-size:19px}
+  .mbody{overflow:auto;padding:18px 20px}
+  .mfoot{padding:14px 20px;border-top:1px solid var(--border);display:flex;gap:10px;justify-content:flex-end;background:#fff}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .photos{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+  .photos .pz{width:92px;height:70px;border-radius:9px;background-size:cover;background-position:center;position:relative;border:1px solid var(--border)}
+  .photos .pz button{position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;background:var(--red);color:#fff;font-size:12px;line-height:20px}
+  .uploader{border:1.5px dashed var(--border-strong);border-radius:11px;padding:16px;text-align:center;cursor:pointer;color:var(--muted);font-size:13.5px;margin-top:8px}
+  .uploader:hover{border-color:var(--teal);color:var(--teal-700)}
+  .cascade{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+  .loading{padding:50px 0;text-align:center;color:var(--muted)}
+  .logo-up{display:flex;align-items:center;gap:14px;margin-top:8px}
+  .logo-prev{width:64px;height:64px;border-radius:12px;border:1px solid var(--border);background:var(--teal-50) center/cover no-repeat;display:grid;place-items:center;color:var(--teal-700);font-weight:700}
+  @media(max-width:680px){.grid2{grid-template-columns:1fr}.cascade{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="topbar"><div class="topbar-in">
+  <a href="#/" class="brand"><span class="mark">R</span><span>Rent&nbsp;Space<small>Partner Portal</small></span></a>
+  <div class="top-right" id="topRight">
+    <a class="top-site" href="index.html#/ke">View site ↗</a>
+  </div>
+</div></div>
+
+<main id="app"><div class="loading">Loading…</div></main>
+
+<div class="scrim" id="scrim" onclick="closeModal()"></div>
+<div class="modal" id="modal">
+  <div class="mhead"><h3 id="mTitle">Listing</h3><button class="btn-sm btn-ghost" onclick="closeModal()">✕</button></div>
+  <div class="mbody" id="mBody"></div>
+  <div class="mfoot" id="mFoot"></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL='https://xeuapxejectnljbkypsq.supabase.co';
+const SUPABASE_KEY='sb_publishable_Bb-RDdF04HzdwPaODpPB5g_WkMLmaIz';
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
+const UNLOCK_DEFAULT_CENTS=200;
+const BILLING=['month','week','day'];
+const CURRENCIES=['KES','USD','TZS','UGX','NGN','GHS','ZAR'];
+
+const app=document.getElementById('app');
+const STATE={session:null,agent:null,markets:[],counties:{},areas:{},editing:null,tab:'listings'};
+
+function esc(s){return (s==null?'':String(s)).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function usd(c){return 'US$'+(((c||0)/100).toFixed(2));}
+function money(c,cur){return (cur||'')+' '+new Intl.NumberFormat('en-KE',{maximumFractionDigits:0}).format((c||0)/100);}
+function initials(n){return (n||'?').trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase();}
+function grad(id){const G=['linear-gradient(135deg,#1b6f78,#0e7c86 60%,#3a9aa2)','linear-gradient(135deg,#c98a3a,#e8a24c)','linear-gradient(135deg,#3c5a63,#5c8089)','linear-gradient(135deg,#7a8f55,#a8bd79)'];let h=0;const s=String(id||'');for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return G[h%G.length];}
+
+/* ---------- auth ---------- */
+function renderAuth(mode){
+  mode=mode||'login';
+  const signup=mode==='signup';
+  app.innerHTML=`<div class="auth-shell"><div class="auth-card">
+    <div class="eyebrow">Partner access</div>
+    <h1>${signup?'Create your partner account':'Welcome back'}</h1>
+    <p class="sub">${signup?'List vacant homes free and earn a share each time a renter unlocks your verified contact.':'Sign in to manage your listings and earnings.'}</p>
+    <div id="authNote"></div>
+    ${signup?`<label class="lbl">Full name</label><input class="inp" id="aName" placeholder="Jane Mwangi">
+      <label class="lbl">Company or agency <span class="muted">(optional)</span></label><input class="inp" id="aCompany" placeholder="e.g. Acacia Lettings">
+      <label class="lbl">Phone (WhatsApp)</label><input class="inp" id="aPhone" value="+254 " inputmode="tel">`:''}
+    <label class="lbl">Email</label><input class="inp" id="aEmail" inputmode="email" placeholder="you@email.com">
+    <label class="lbl">Password</label><input class="inp" id="aPass" type="password" placeholder="${signup?'At least 8 characters':'Your password'}">
+    <button class="btn btn-primary" style="width:100%;margin-top:18px" id="authBtn" onclick="doAuth('${mode}')">${signup?'Create account':'Sign in'}</button>
+    <div class="auth-switch">${signup?`Already have an account? <b onclick="renderAuth('login')">Sign in</b>`:`New partner? <b onclick="renderAuth('signup')">Create an account</b>`}</div>
+  </div></div>`;
+}
+function authNote(kind,msg){document.getElementById('authNote').innerHTML=`<div class="note note-${kind}">${esc(msg)}</div>`;}
+
+async function doAuth(mode){
+  const btn=document.getElementById('authBtn');
+  const email=(document.getElementById('aEmail').value||'').trim();
+  const pass=document.getElementById('aPass').value||'';
+  if(!email||!pass){authNote('err','Enter your email and password.');return;}
+  btn.disabled=true;btn.textContent='Please wait…';
+  try{
+    if(mode==='signup'){
+      const name=(document.getElementById('aName').value||'').trim();
+      const company=(document.getElementById('aCompany').value||'').trim();
+      const phone=(document.getElementById('aPhone').value||'').trim();
+      if(!name){authNote('err','Please enter your name.');btn.disabled=false;btn.textContent='Create account';return;}
+      if(pass.length<8){authNote('err','Password must be at least 8 characters.');btn.disabled=false;btn.textContent='Create account';return;}
+      const {data,error}=await db.auth.signUp({email,password:pass,options:{data:{full_name:name,company,phone}}});
+      if(error)throw error;
+      if(data.session){ await ensureAgentProfile({full_name:name,company,phone}); await boot(); }
+      else { renderAuth('login'); authNote('ok','Account created. Please check your email to confirm, then sign in.'); }
+    } else {
+      const {error}=await db.auth.signInWithPassword({email,password:pass});
+      if(error)throw error;
+      await boot();
+    }
+  }catch(e){
+    authNote('err',e.message||'Something went wrong. Please try again.');
+    btn.disabled=false;btn.textContent=mode==='signup'?'Create account':'Sign in';
+  }
+}
+async function ensureAgentProfile(extra){
+  // the handle_new_user trigger normally creates the row; upsert as a safety net
+  const uid=STATE.session?STATE.session.user.id:(await db.auth.getUser()).data.user.id;
+  const email=STATE.session?STATE.session.user.email:(await db.auth.getUser()).data.user.email;
+  await db.from('agents').upsert({id:uid,email,...(extra||{})},{onConflict:'id'});
+}
+async function signOut(){await db.auth.signOut();STATE.agent=null;STATE.session=null;renderAuth('login');}
+
+/* ---------- boot ---------- */
+async function boot(){
+  const {data:{session}}=await db.auth.getSession();
+  STATE.session=session;
+  if(!session){renderAuth('login');return;}
+  let {data:agent}=await db.from('agents').select('*').eq('id',session.user.id).maybeSingle();
+  if(!agent){ await ensureAgentProfile({}); const r=await db.from('agents').select('*').eq('id',session.user.id).maybeSingle(); agent=r.data; }
+  STATE.agent=agent;
+  if(agent&&agent.status==='blocked'){
+    app.innerHTML=`<div class="auth-shell"><div class="auth-card"><div class="eyebrow">Account blocked</div><h1>Your account is blocked</h1><p class="sub">This partner account has been blocked by an administrator. Please contact Rent Space Africa support.</p><button class="btn btn-ghost" style="width:100%" onclick="signOut()">Sign out</button></div></div>`;
+    return;
+  }
+  await loadMarkets();
+  renderDash();
+}
+async function loadMarkets(){
+  if(STATE.markets.length)return;
+  const {data}=await db.from('markets').select('id,code,name,currency_local,status').in('status',['live','pilot']).order('name');
+  STATE.markets=data||[];
+}
+async function loadCounties(marketId){
+  if(STATE.counties[marketId])return STATE.counties[marketId];
+  const {data}=await db.from('locations').select('id,name').eq('market_id',marketId).eq('kind','county').order('name');
+  STATE.counties[marketId]=data||[];
+  return STATE.counties[marketId];
+}
+async function loadAreas(countyId){
+  if(STATE.areas[countyId])return STATE.areas[countyId];
+  const {data}=await db.from('locations').select('id,name').eq('parent_id',countyId).eq('kind','area').order('name');
+  STATE.areas[countyId]=data||[];
+  return STATE.areas[countyId];
+}
+
+/* ---------- dashboard shell ---------- */
+function renderDash(){
+  const a=STATE.agent;const isAdmin=a&&a.role==='admin';
+  document.getElementById('topRight').innerHTML=`
+    <a class="top-site" href="index.html#/ke">View site ↗</a>
+    <div class="avatar" title="${esc(a.full_name||a.email)}">${a.logo_url?`<img src="${esc(a.logo_url)}">`:initials(a.full_name||a.email)}</div>
+    <button class="btn-sm btn-ghost" onclick="signOut()">Sign out</button>`;
+  const tabs=[['listings','My listings'],['earnings','Earnings'],['profile','Profile']];
+  if(isAdmin)tabs.push(['admin','Admin']);
+  app.innerHTML=`<div class="dash"><div class="wrap">
+    <div class="dhead"><div><div class="eyebrow">Partner portal</div><h1>Hi, ${esc((a.full_name||'there').split(' ')[0])}</h1></div>
+      <button class="btn btn-primary" onclick="openListing(null)">+ Add a listing</button></div>
+    <div class="tabs" id="tabs">${tabs.map(([k,l])=>`<div class="tab ${STATE.tab===k?'on':''}" onclick="setTab('${k}')">${l}</div>`).join('')}</div>
+    <div id="tabBody"><div class="loading">Loading…</div></div>
+  </div></div>`;
+  renderTab();
+}
+function setTab(t){STATE.tab=t;document.querySelectorAll('#tabs .tab').forEach((el,i)=>{});renderDash();}
+
+async function renderTab(){
+  const body=document.getElementById('tabBody');
+  if(STATE.tab==='listings')return renderListings(body);
+  if(STATE.tab==='earnings')return renderEarnings(body);
+  if(STATE.tab==='profile')return renderProfile(body);
+  if(STATE.tab==='admin')return renderAdmin(body);
+}
+
+/* ---------- listings ---------- */
+async function renderListings(body){
+  body.innerHTML='<div class="loading">Loading your listings…</div>';
+  const {data:rows,error}=await db.from('listings')
+    .select('id,title,status,rent_amount_cents,rent_currency,billing_period,bedrooms,furnished,photos,area_label,market_id,last_confirmed_at,unlock_price_usd_cents,locations:area_id(name)')
+    .eq('agent_id',STATE.agent.id).order('created_at',{ascending:false});
+  if(error){body.innerHTML=`<div class="empty">Could not load listings: ${esc(error.message)}</div>`;return;}
+  if(!rows||!rows.length){body.innerHTML=`<div class="empty"><h3 style="margin-bottom:6px">No listings yet</h3><p>Post your first vacant home. It takes a couple of minutes.</p><button class="btn btn-primary" style="margin-top:14px" onclick="openListing(null)">+ Add a listing</button></div>`;return;}
+  body.innerHTML=`<div class="cards">${rows.map(l=>{
+    const area=(l.locations&&l.locations.name)||l.area_label||'';
+    const ph=(l.photos&&l.photos.length)?`background-image:url('${esc(l.photos[0])}')`:`background:${grad(l.id)}`;
+    const st=l.status||'draft';
+    return `<div class="lcard">
+      <div class="ph" style="${ph}"><span class="st st-${st}">${st==='live'?'Live':st==='paused'?'Paused':'Draft'}</span></div>
+      <div class="lb">
+        <div class="rent">${money(l.rent_amount_cents,l.rent_currency)} <span class="muted" style="font-size:12.5px;font-weight:500">/${esc(l.billing_period||'month')}</span></div>
+        <div class="ttl">${esc(l.title||'Untitled')}</div>
+        <div class="muted" style="font-size:13px">📍 ${esc(area||'Location not set')}</div>
+        <div class="lrow">
+          <button class="btn-sm btn-ghost" style="flex:1" onclick="openListing('${l.id}')">Edit</button>
+          <button class="btn-sm btn-ghost" onclick="toggleLive('${l.id}','${st}')">${st==='live'?'Pause':'Set live'}</button>
+          <button class="btn-sm btn-danger" onclick="delListing('${l.id}')">Delete</button>
+        </div>
+      </div></div>`;
+  }).join('')}</div>`;
+}
+async function toggleLive(id,st){
+  const next=st==='live'?'paused':'live';
+  const patch={status:next};
+  if(next==='live')patch.last_confirmed_at=new Date().toISOString();
+  const {error}=await db.from('listings').update(patch).eq('id',id);
+  if(error)alert('Could not update: '+error.message); else renderTab();
+}
+async function delListing(id){
+  if(!confirm('Delete this listing? This cannot be undone.'))return;
+  const {error}=await db.from('listings').delete().eq('id',id);
+  if(error)alert('Could not delete: '+error.message); else renderTab();
+}
+
+/* ---------- listing editor ---------- */
+async function openListing(id){
+  STATE.editing={id:id||null,photos:[],market_id:null,county_id:null,area_id:null};
+  openModal(id?'Edit listing':'Add a listing');
+  const mb=document.getElementById('mBody');mb.innerHTML='<div class="loading">Loading…</div>';
+  let l={bedrooms:1,bathrooms:1,billing_period:'month',rent_currency:'KES',advance_months:1,status:'draft',photos:[],unlock_price_usd_cents:UNLOCK_DEFAULT_CENTS};
+  if(id){
+    const {data}=await db.from('listings').select('*').eq('id',id).maybeSingle();
+    if(data)l=data;
+  }
+  STATE.editing.photos=Array.isArray(l.photos)?l.photos.slice():[];
+  STATE.editing.market_id=l.market_id||(STATE.markets[0]&&STATE.markets[0].id);
+  STATE.editing.county_id=l.area_county_id||null;
+  STATE.editing.area_id=l.area_id||null;
+  const counties=await loadCounties(STATE.editing.market_id);
+  let areas=[];
+  // try to infer county from stored area
+  if(STATE.editing.area_id){
+    const {data:node}=await db.from('locations').select('parent_id').eq('id',STATE.editing.area_id).maybeSingle();
+    if(node&&node.parent_id){STATE.editing.county_id=node.parent_id;areas=await loadAreas(node.parent_id);}
+  }
+  mb.innerHTML=`
+    <label class="lbl">Listing title</label><input class="inp" id="fTitle" value="${esc(l.title||'')}" placeholder="e.g. Bright 2-bedroom, Kilimani">
+    <div class="cascade">
+      <div><label class="lbl">Country</label><select class="inp" id="fMarket" onchange="onMarket()">${STATE.markets.map(m=>`<option value="${m.id}" ${m.id===STATE.editing.market_id?'selected':''}>${esc(m.name)}</option>`).join('')}</select></div>
+      <div><label class="lbl">County</label><select class="inp" id="fCounty" onchange="onCounty()"><option value="">Select county</option>${counties.map(c=>`<option value="${c.id}" ${c.id===STATE.editing.county_id?'selected':''}>${esc(c.name)}</option>`).join('')}</select></div>
+      <div><label class="lbl">Area</label><select class="inp" id="fArea"><option value="">Select area</option>${areas.map(ar=>`<option value="${ar.id}" ${ar.id===STATE.editing.area_id?'selected':''}>${esc(ar.name)}</option>`).join('')}</select></div>
+    </div>
+    <div class="grid2">
+      <div><label class="lbl">Bedrooms</label><select class="inp" id="fBeds">${[0,1,2,3,4,5].map(n=>`<option value="${n}" ${l.bedrooms===n?'selected':''}>${n===0?'Bedsitter / Studio':n+(n>1?' bedrooms':' bedroom')}</option>`).join('')}</select></div>
+      <div><label class="lbl">Bathrooms</label><select class="inp" id="fBaths">${[1,2,3,4].map(n=>`<option value="${n}" ${l.bathrooms===n?'selected':''}>${n}</option>`).join('')}</select></div>
+    </div>
+    <div class="grid2">
+      <div><label class="lbl">Monthly rent</label><input class="inp" id="fRent" inputmode="numeric" value="${l.rent_amount_cents?Math.round(l.rent_amount_cents/100):''}" placeholder="e.g. 45000"></div>
+      <div><label class="lbl">Currency</label><select class="inp" id="fCur">${CURRENCIES.map(c=>`<option ${l.rent_currency===c?'selected':''}>${c}</option>`).join('')}</select></div>
+    </div>
+    <div class="grid2">
+      <div><label class="lbl">Billing</label><select class="inp" id="fBill">${BILLING.map(b=>`<option ${l.billing_period===b?'selected':''}>${b}</option>`).join('')}</select></div>
+      <div><label class="lbl">Furnished?</label><select class="inp" id="fFurn"><option value="false" ${!l.furnished?'selected':''}>No</option><option value="true" ${l.furnished?'selected':''}>Yes</option></select></div>
+    </div>
+    <div class="grid2">
+      <div><label class="lbl">Deposit</label><input class="inp" id="fDep" inputmode="numeric" value="${l.deposit_cents?Math.round(l.deposit_cents/100):''}" placeholder="refundable deposit"></div>
+      <div><label class="lbl">Advance (months)</label><input class="inp" id="fAdv" inputmode="numeric" value="${l.advance_months||1}"></div>
+    </div>
+    <div class="grid2">
+      <div><label class="lbl">Approx. size (m²) <span class="muted">optional</span></label><input class="inp" id="fSqm" inputmode="numeric" value="${l.area_sqm||''}"></div>
+      <div><label class="lbl">Available from <span class="muted">optional</span></label><input class="inp" id="fAvail" type="date" value="${l.available_from?String(l.available_from).slice(0,10):''}"></div>
+    </div>
+    <label class="lbl">Description</label><textarea class="inp" id="fDesc" placeholder="What makes this home worth it — light, water, security, transport…">${esc(l.description||'')}</textarea>
+    <h3 style="font-size:15px;margin:18px 0 4px">Verified contact <span class="muted" style="font-weight:400;font-size:13px">(revealed only after a renter pays US$2)</span></h3>
+    <div class="grid2">
+      <div><label class="lbl">Contact phone</label><input class="inp" id="fPhone" value="${esc(l.contact_phone||STATE.agent.phone||'')}" inputmode="tel"></div>
+      <div><label class="lbl">WhatsApp</label><input class="inp" id="fWa" value="${esc(l.contact_whatsapp||STATE.agent.phone||'')}" inputmode="tel"></div>
+    </div>
+    <label class="lbl">Directions to the building</label><textarea class="inp" id="fDir" placeholder="Landmark, road, gate colour, floor…">${esc(l.directions||'')}</textarea>
+    <label class="lbl" style="margin-top:16px">Photos <span class="muted" style="font-weight:400">· watermarked with “Rent Space Africa” automatically</span></label>
+    <div class="photos" id="photoStrip"></div>
+    <label class="uploader" id="photoUp">＋ Add photos<input type="file" accept="image/*" multiple style="display:none" id="photoInput" onchange="onPhotos(event)"></label>
+    <div id="editNote"></div>`;
+  renderPhotoStrip();
+  document.getElementById('photoUp').onclick=(e)=>{if(e.target.tagName!=='INPUT')document.getElementById('photoInput').click();};
+  document.getElementById('mFoot').innerHTML=`<button class="btn btn-ghost btn-sm" onclick="closeModal()">Cancel</button>
+    <button class="btn btn-primary btn-sm" id="saveBtn" onclick="saveListing()">${id?'Save changes':'Create listing'}</button>`;
+}
+async function onMarket(){
+  const mid=document.getElementById('fMarket').value;STATE.editing.market_id=mid;
+  const counties=await loadCounties(mid);
+  document.getElementById('fCounty').innerHTML=`<option value="">Select county</option>`+counties.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');
+  document.getElementById('fArea').innerHTML=`<option value="">Select area</option>`;
+}
+async function onCounty(){
+  const cid=document.getElementById('fCounty').value;STATE.editing.county_id=cid;
+  const areas=cid?await loadAreas(cid):[];
+  document.getElementById('fArea').innerHTML=`<option value="">Select area</option>`+areas.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join('');
+}
+function renderPhotoStrip(){
+  const strip=document.getElementById('photoStrip');if(!strip)return;
+  strip.innerHTML=STATE.editing.photos.map((u,i)=>`<div class="pz" style="background-image:url('${esc(u)}')"><button onclick="rmPhoto(${i})" title="Remove">✕</button></div>`).join('');
+}
+function rmPhoto(i){STATE.editing.photos.splice(i,1);renderPhotoStrip();}
+
+/* watermark + upload */
+function watermark(file){
+  return new Promise((resolve,reject)=>{
+    const img=new Image();
+    img.onload=()=>{
+      const maxW=1400;const scale=Math.min(1,maxW/img.width);
+      const w=Math.round(img.width*scale),h=Math.round(img.height*scale);
+      const cv=document.createElement('canvas');cv.width=w;cv.height=h;
+      const ctx=cv.getContext('2d');ctx.drawImage(img,0,0,w,h);
+      // subtle diagonal tiled watermark
+      ctx.save();ctx.globalAlpha=.16;ctx.fillStyle='#ffffff';ctx.strokeStyle='rgba(0,0,0,.25)';
+      const fs=Math.max(16,Math.round(w*0.028));ctx.font='600 '+fs+'px Figtree, sans-serif';
+      ctx.textBaseline='middle';ctx.rotate(-0.42);
+      const txt='Rent Space Africa';const step=fs*10;
+      for(let y=-h;y<h*1.6;y+=step*0.5){for(let x=-w;x<w*1.6;x+=step){ctx.lineWidth=2;ctx.strokeText(txt,x,y);ctx.fillText(txt,x,y);}}
+      ctx.restore();
+      // solid corner badge
+      ctx.save();ctx.globalAlpha=.92;const pad=Math.round(w*0.02);const bf=Math.max(13,Math.round(w*0.022));
+      ctx.font='700 '+bf+'px Figtree, sans-serif';const label='Rent Space Africa';const tw=ctx.measureText(label).width;
+      const bw=tw+bf*1.4,bh=bf*1.9;ctx.fillStyle='rgba(11,33,36,.62)';
+      roundRect(ctx,w-bw-pad,h-bh-pad,bw,bh,8);ctx.fill();
+      ctx.fillStyle='#fff';ctx.textBaseline='middle';ctx.fillText(label,w-bw-pad+bf*0.7,h-bh-pad+bh/2);
+      ctx.restore();
+      cv.toBlob(b=>resolve(b),'image/jpeg',0.86);
+    };
+    img.onerror=reject;
+    const fr=new FileReader();fr.onload=()=>img.src=fr.result;fr.onerror=reject;fr.readAsDataURL(file);
+  });
+}
+function roundRect(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+
+async function onPhotos(ev){
+  const files=[...ev.target.files];ev.target.value='';
+  if(!files.length)return;
+  const note=document.getElementById('editNote');note.innerHTML=`<div class="note note-info">Watermarking and uploading ${files.length} photo${files.length>1?'s':''}…</div>`;
+  for(const f of files){
+    try{
+      const blob=await watermark(f);
+      const path=`${STATE.agent.id}/${Date.now()}_${Math.random().toString(36).slice(2,8)}.jpg`;
+      const {error}=await db.storage.from('listing-photos').upload(path,blob,{contentType:'image/jpeg',upsert:false});
+      if(error)throw error;
+      const {data}=db.storage.from('listing-photos').getPublicUrl(path);
+      STATE.editing.photos.push(data.publicUrl);
+      renderPhotoStrip();
+    }catch(e){note.innerHTML=`<div class="note note-err">Upload failed: ${esc(e.message||e)}</div>`;return;}
+  }
+  note.innerHTML='';
+}
+
+async function saveListing(){
+  const btn=document.getElementById('saveBtn');btn.disabled=true;btn.textContent='Saving…';
+  const note=document.getElementById('editNote');
+  const title=(document.getElementById('fTitle').value||'').trim();
+  const areaId=document.getElementById('fArea').value||null;
+  const areaSel=document.getElementById('fArea');const areaLabel=areaId?areaSel.options[areaSel.selectedIndex].text:null;
+  const rent=Math.round(parseFloat(document.getElementById('fRent').value||'0')*100);
+  if(!title){note.innerHTML='<div class="note note-err">Please add a title.</div>';btn.disabled=false;btn.textContent='Save';return;}
+  if(!rent){note.innerHTML='<div class="note note-err">Please enter the rent.</div>';btn.disabled=false;btn.textContent='Save';return;}
+  const beds=parseInt(document.getElementById('fBeds').value,10);
+  const dep=Math.round(parseFloat(document.getElementById('fDep').value||'0')*100);
+  const adv=parseInt(document.getElementById('fAdv').value||'1',10);
+  const rentCur=document.getElementById('fCur').value;
+  const bill=document.getElementById('fBill').value;
+  const moveIn=dep+rent*adv;
+  const rec={
+    agent_id:STATE.agent.id,
+    market_id:document.getElementById('fMarket').value,
+    area_id:areaId,area_label:areaLabel,
+    title,description:(document.getElementById('fDesc').value||'').trim(),
+    rent_amount_cents:rent,rent_currency:rentCur,billing_period:bill,
+    bedrooms:beds,bathrooms:parseInt(document.getElementById('fBaths').value,10),
+    furnished:document.getElementById('fFurn').value==='true',
+    deposit_cents:dep,advance_months:adv,move_in_total_cents:moveIn,
+    area_sqm:parseFloat(document.getElementById('fSqm').value)||null,
+    available_from:document.getElementById('fAvail').value||null,
+    unlock_price_usd_cents:UNLOCK_DEFAULT_CENTS,
+    contact_phone:(document.getElementById('fPhone').value||'').trim(),
+    contact_whatsapp:(document.getElementById('fWa').value||'').trim(),
+    directions:(document.getElementById('fDir').value||'').trim(),
+    photos:STATE.editing.photos,
+    last_confirmed_at:new Date().toISOString()
+  };
+  try{
+    let error;
+    if(STATE.editing.id){({error}=await db.from('listings').update(rec).eq('id',STATE.editing.id));}
+    else{rec.status='draft';({error}=await db.from('listings').insert(rec));}
+    if(error)throw error;
+    closeModal();renderTab();
+  }catch(e){note.innerHTML=`<div class="note note-err">Could not save: ${esc(e.message||e)}</div>`;btn.disabled=false;btn.textContent='Save';}
+}
+
+/* ---------- earnings ---------- */
+async function renderEarnings(body){
+  body.innerHTML='<div class="loading">Loading earnings…</div>';
+  const {data:rows}=await db.from('earnings').select('amount_usd_cents,created_at,listing_id,listings:listing_id(title)').eq('agent_id',STATE.agent.id).order('created_at',{ascending:false});
+  const total=(rows||[]).reduce((s,r)=>s+(r.amount_usd_cents||0),0);
+  const {count:unlockCount}=await db.from('unlocks').select('id',{count:'exact',head:true}).eq('agent_id',STATE.agent.id).eq('status','paid');
+  body.innerHTML=`
+    <div class="stat-row">
+      <div class="stat"><div class="k">Total earned</div><div class="v">${usd(total)}</div></div>
+      <div class="stat"><div class="k">Paid unlocks</div><div class="v">${unlockCount||0}</div></div>
+      <div class="stat"><div class="k">Your share</div><div class="v">10<small>% per unlock</small></div></div>
+    </div>
+    <div class="panel"><h3>Earnings history</h3>
+    ${(rows&&rows.length)?`<table class="tbl"><thead><tr><th>Date</th><th>Listing</th><th style="text-align:right">You earned</th></tr></thead><tbody>
+      ${rows.map(r=>`<tr><td>${new Date(r.created_at).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}</td><td>${esc((r.listings&&r.listings.title)||'—')}</td><td style="text-align:right;font-weight:600;color:var(--ink)">${usd(r.amount_usd_cents)}</td></tr>`).join('')}
+    </tbody></table>`:`<div class="empty" style="border:none;padding:24px 0">No earnings yet. You earn 10% every time a renter pays to unlock a verified contact on your listings. Crediting activates once live card payments are switched on.</div>`}
+    </div>`;
+}
+
+/* ---------- profile ---------- */
+async function renderProfile(body){
+  const a=STATE.agent;
+  body.innerHTML=`<div class="panel" style="max-width:560px">
+    <h3>Your partner profile</h3>
+    <div id="profNote"></div>
+    <label class="lbl">Full name</label><input class="inp" id="pName" value="${esc(a.full_name||'')}">
+    <label class="lbl">Company or agency</label><input class="inp" id="pCompany" value="${esc(a.company||'')}">
+    <label class="lbl">Phone (WhatsApp)</label><input class="inp" id="pPhone" value="${esc(a.phone||'')}" inputmode="tel">
+    <label class="lbl">Your logo</label>
+    <div class="logo-up"><div class="logo-prev" id="logoPrev" style="${a.logo_url?`background-image:url('${esc(a.logo_url)}')`:''}">${a.logo_url?'':initials(a.full_name||a.email)}</div>
+      <label class="btn btn-ghost btn-sm">Upload logo<input type="file" accept="image/*" style="display:none" onchange="onLogo(event)"></label></div>
+    <button class="btn btn-primary" style="margin-top:20px" onclick="saveProfile()" id="pSave">Save profile</button>
+  </div>`;
+}
+async function onLogo(ev){
+  const f=ev.target.files[0];ev.target.value='';if(!f)return;
+  const note=document.getElementById('profNote');note.innerHTML='<div class="note note-info">Uploading logo…</div>';
+  try{
+    const path=`${STATE.agent.id}/logo_${Date.now()}.${(f.name.split('.').pop()||'png')}`;
+    const {error}=await db.storage.from('agent-logos').upload(path,f,{upsert:true,contentType:f.type});
+    if(error)throw error;
+    const {data}=db.storage.from('agent-logos').getPublicUrl(path);
+    STATE.agent.logo_url=data.publicUrl;
+    document.getElementById('logoPrev').style.backgroundImage=`url('${data.publicUrl}')`;
+    document.getElementById('logoPrev').textContent='';
+    note.innerHTML='<div class="note note-ok">Logo uploaded. Remember to save.</div>';
+  }catch(e){note.innerHTML=`<div class="note note-err">Logo upload failed: ${esc(e.message||e)}</div>`;}
+}
+async function saveProfile(){
+  const btn=document.getElementById('pSave');btn.disabled=true;btn.textContent='Saving…';
+  const patch={full_name:(document.getElementById('pName').value||'').trim(),company:(document.getElementById('pCompany').value||'').trim(),phone:(document.getElementById('pPhone').value||'').trim(),logo_url:STATE.agent.logo_url||null};
+  const {error}=await db.from('agents').update(patch).eq('id',STATE.agent.id);
+  const note=document.getElementById('profNote');
+  if(error){note.innerHTML=`<div class="note note-err">${esc(error.message)}</div>`;btn.disabled=false;btn.textContent='Save profile';return;}
+  Object.assign(STATE.agent,patch);btn.disabled=false;btn.textContent='Save profile';
+  note.innerHTML='<div class="note note-ok">Profile saved.</div>';
+  document.querySelector('.avatar').innerHTML=STATE.agent.logo_url?`<img src="${esc(STATE.agent.logo_url)}">`:initials(STATE.agent.full_name||STATE.agent.email);
+}
+
+/* ---------- admin ---------- */
+async function renderAdmin(body){
+  body.innerHTML='<div class="loading">Loading admin data…</div>';
+  const [{data:agents},{data:listings},{data:earnings}]=await Promise.all([
+    db.from('agents').select('id,email,full_name,company,role,status,created_at').order('created_at',{ascending:false}),
+    db.from('listings').select('id,status',{count:'exact'}),
+    db.from('earnings').select('amount_usd_cents')
+  ]);
+  const totalEarn=(earnings||[]).reduce((s,r)=>s+(r.amount_usd_cents||0),0);
+  const live=(listings||[]).filter(l=>l.status==='live').length;
+  body.innerHTML=`
+    <div class="stat-row">
+      <div class="stat"><div class="k">Partners</div><div class="v">${(agents||[]).length}</div></div>
+      <div class="stat"><div class="k">Listings</div><div class="v">${(listings||[]).length} <small>${live} live</small></div></div>
+      <div class="stat"><div class="k">Total partner earnings</div><div class="v">${usd(totalEarn)}</div></div>
+    </div>
+    <div class="panel"><h3>Partners</h3>
+    <table class="tbl"><thead><tr><th>Partner</th><th>Email</th><th>Role</th><th>Status</th><th style="text-align:right">Actions</th></tr></thead><tbody>
+    ${(agents||[]).map(a=>`<tr>
+      <td><b style="color:var(--ink)">${esc(a.full_name||'—')}</b>${a.company?`<div class="muted" style="font-size:12px">${esc(a.company)}</div>`:''}</td>
+      <td class="muted">${esc(a.email)}</td>
+      <td>${a.role==='admin'?'<span class="pill pill-admin">Admin</span>':'Partner'}</td>
+      <td><span class="pill pill-${a.status}">${a.status}</span></td>
+      <td style="text-align:right;white-space:nowrap">
+        ${a.id===STATE.agent.id?'<span class="muted" style="font-size:12px">you</span>':`
+        ${a.status!=='active'?`<button class="btn-sm btn-ghost" onclick="setAgentStatus('${a.id}','active')">Activate</button>`:''}
+        ${a.status!=='deactivated'?`<button class="btn-sm btn-ghost" onclick="setAgentStatus('${a.id}','deactivated')">Deactivate</button>`:''}
+        ${a.status!=='blocked'?`<button class="btn-sm btn-danger" onclick="setAgentStatus('${a.id}','blocked')">Block</button>`:''}
+        <button class="btn-sm btn-danger" onclick="delAgent('${a.id}','${esc((a.full_name||a.email).replace(/'/g,''))}')">Delete</button>`}
+      </td></tr>`).join('')}
+    </tbody></table></div>`;
+}
+async function setAgentStatus(id,status){
+  const {error}=await db.from('agents').update({status}).eq('id',id);
+  if(error)alert('Could not update: '+error.message); else renderTab();
+}
+async function delAgent(id,name){
+  if(!confirm('Delete partner "'+name+'"? Their listings will be removed. This cannot be undone.'))return;
+  const {error}=await db.from('agents').update({status:'blocked',deleted_at:new Date().toISOString()}).eq('id',id);
+  if(error){alert('Could not delete: '+error.message);return;}
+  renderTab();
+}
+
+/* ---------- modal helpers ---------- */
+function openModal(title){document.getElementById('mTitle').textContent=title;document.getElementById('scrim').classList.add('on');document.getElementById('modal').classList.add('on');}
+function closeModal(){document.getElementById('scrim').classList.remove('on');document.getElementById('modal').classList.remove('on');STATE.editing=null;}
+
+/* expose */
+Object.assign(window,{renderAuth,doAuth,signOut,setTab,openListing,onMarket,onCounty,onPhotos,rmPhoto,saveListing,toggleLive,delListing,renderEarnings,onLogo,saveProfile,setAgentStatus,delAgent,closeModal});
+
+db.auth.onAuthStateChange((e)=>{if(e==='SIGNED_OUT')renderAuth('login');});
+boot();
+</script>
+</body>
+</html>
