@@ -99,7 +99,10 @@
   .photos .pz .vp{position:absolute;left:5px;bottom:5px;background:rgba(0,50,54,.85);color:#fff;font-size:11px;font-weight:600;border-radius:6px;padding:1px 6px}
   .vbar{height:7px;border-radius:6px;background:var(--border);overflow:hidden;margin-top:8px}.vbar i{display:block;height:100%;width:0;background:#60D800}
   .photos .pz button{position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;background:var(--red);color:#fff;font-size:12px;line-height:20px}
-  .uploader{border:1.5px dashed var(--border-strong);border-radius:11px;padding:16px;text-align:center;cursor:pointer;color:var(--muted);font-size:13.5px;margin-top:8px}
+  .uploader{display:block;border:1.5px dashed var(--border-strong);border-radius:11px;padding:16px;text-align:center;cursor:pointer;color:var(--muted);font-size:14px;font-weight:600;margin-top:12px}
+  .uploader:focus-within{outline:3px solid var(--teal-100);border-color:var(--teal)}
+  .uploader input{position:absolute;width:1px;height:1px;opacity:0}
+  .hint{display:block;font-size:13px;color:var(--muted);line-height:1.5;margin-top:4px}
   .uploader:hover{border-color:var(--teal);color:var(--teal-700)}
   .brand img{display:block;height:40px;width:auto}.brand small{border-left:1px solid var(--border-strong);padding-left:11px;margin-left:4px;font-family:var(--sans);font-size:10px!important;line-height:1.35}
   @media(max-width:560px){.brand img{height:32px}.brand small{display:none!important}}
@@ -108,7 +111,6 @@
   .guide>summary{list-style:none;cursor:pointer;padding:12px 14px;font-size:13.5px;font-weight:700;color:var(--teal-800);display:flex;align-items:center;gap:8px}
   .guide>summary::-webkit-details-marker{display:none}
   .guide .gtog{margin-left:auto;font-size:12px;font-weight:600;color:var(--teal-700)}
-  .guide[open] .gtog{visibility:hidden}
   .guide-in{padding:4px 14px 16px;display:grid;grid-template-columns:230px 1fr;gap:18px;align-items:start}
   .gcard{background:#fff;border:1px solid var(--border);border-radius:12px;overflow:hidden;box-shadow:var(--shadow-sm)}
   .gphoto{height:118px;background:linear-gradient(135deg,#004347,#0B6A6C 60%,#2F8586);position:relative}
@@ -128,6 +130,22 @@
   .glegend li b{flex:none;display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--lime);color:var(--teal-800);font-size:10px}
   .glegend u{text-decoration:none;color:var(--teal-800);font-weight:700}
   @media(max-width:620px){.guide-in{grid-template-columns:1fr}}
+  .guide[open]>summary{border-bottom:1px solid var(--teal-100);margin-bottom:12px}
+  .guide .gopen,.guide[open] .gshut{display:inline}.guide .gshut,.guide[open] .gopen{display:none}
+  .ghide{display:block;margin:0 14px 16px;width:calc(100% - 28px)}
+  .mnote:not(:empty){padding:0 20px 12px;background:#fff}
+  .mfoot{flex-wrap:wrap}.mfoot .sp{margin-right:auto}
+  .bad{border-color:var(--red)!important;box-shadow:0 0 0 3px var(--red-50)}
+  .dlgw{position:fixed;inset:0;z-index:200;background:rgba(0,50,54,.55);display:grid;place-items:center;padding:18px}
+  .dlg{background:#fff;border-radius:18px;box-shadow:var(--shadow-lg);width:min(430px,100%);padding:22px}
+  .dlg h3{font-size:20px;margin-bottom:8px}.dlg p{font-size:14.5px;color:var(--body);line-height:1.55}
+  .dlg .acts{display:flex;flex-direction:column;gap:9px;margin-top:18px}.dlg .acts button{width:100%}
+  .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:210;background:var(--teal-800);color:#fff;font-size:14px;font-weight:600;padding:12px 18px;border-radius:12px;box-shadow:var(--shadow-lg);max-width:92vw}
+  .fchips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}.fchips button{border:1px solid var(--border-strong);background:#fff;border-radius:99px;padding:8px 14px;font-size:13.5px;font-weight:600;color:var(--body)}
+  .fchips button.on{background:var(--teal);border-color:var(--teal);color:#fff}
+  .tscroll{overflow-x:auto}.acell{display:flex;gap:7px;justify-content:flex-end}
+  .lcard .lrow{flex-wrap:wrap}
+  @media(max-width:680px){.modal{inset:0;transform:none;width:100%;max-height:none;height:100dvh;border-radius:0}.mfoot .btn{flex:1}}
   .loading{padding:50px 0;text-align:center;color:var(--muted)}
   .logo-up{display:flex;align-items:center;gap:14px;margin-top:8px}
   .logo-prev{width:64px;height:64px;border-radius:12px;border:1px solid var(--border);background:var(--teal-50) center/cover no-repeat;display:grid;place-items:center;color:var(--teal-700);font-weight:700}
@@ -144,10 +162,11 @@
 
 <main id="app"><div class="loading">Loading…</div></main>
 
-<div class="scrim" id="scrim" onclick="closeModal()"></div>
+<div class="scrim" id="scrim" onclick="tryClose()"></div>
 <div class="modal" id="modal">
-  <div class="mhead"><h3 id="mTitle">Listing</h3><button class="btn-sm btn-ghost" onclick="closeModal()">✕</button></div>
+  <div class="mhead"><h3 id="mTitle">Listing</h3><button class="btn-sm btn-ghost" onclick="tryClose()">Close form</button></div>
   <div class="mbody" id="mBody"></div>
+  <div class="mnote" id="editNote" aria-live="polite"></div>
   <div class="mfoot" id="mFoot"></div>
 </div>
 
@@ -165,7 +184,7 @@ const app=document.getElementById('app');
 const STATE={session:null,agent:null,markets:[],counties:{},areas:{},cities:{},editing:null,tab:'listings',mfaFactorId:null};
 const MAX_PHOTOS=15,MAX_VIDEOS=1,MAX_VIDEO_SECS=90,VIDEO_LIMIT=45*1024*1024;
 
-function esc(s){return (s==null?'':String(s)).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function esc(s){return (s==null?'':String(s)).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function usd(c){return 'US$'+(((c||0)/100).toFixed(2));}
 function money(c,cur){return (cur||'')+' '+new Intl.NumberFormat('en-KE',{maximumFractionDigits:0}).format((c||0)/100);}
 function initials(n){return (n||'?').trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase();}
@@ -274,7 +293,7 @@ function renderDash(){
     <div class="avatar" title="${esc(a.full_name||a.email)}">${a.logo_url?`<img src="${esc(a.logo_url)}">`:initials(a.full_name||a.email)}</div>
     <button class="btn-sm btn-ghost" onclick="signOut()">Sign out</button>`;
   const tabs=[['listings','My listings'],['earnings','Earnings'],['profile','Profile']];
-  if(isAdmin)tabs.push(['admin','Admin']);
+  if(isAdmin)tabs.push(['admin','Super admin']);
   app.innerHTML=`<div class="dash"><div class="wrap">
     <div class="dhead"><div><div class="eyebrow">Partner portal</div><h1>Hi, ${esc((a.full_name||'there').split(' ')[0])}</h1></div>
       <button class="btn btn-primary" onclick="openListing(null)">+ Add a listing</button></div>
@@ -293,60 +312,95 @@ async function renderTab(){
   if(STATE.tab==='admin')return renderAdmin(body);
 }
 
+/* ---------- small dialogs ---------- */
+function ask(title,text,actions){return new Promise(res=>{
+  const w=document.createElement('div');w.className='dlgw';const last=document.activeElement;
+  w.innerHTML=`<div class="dlg" role="alertdialog" aria-modal="true" aria-label="${esc(title)}"><h3>${esc(title)}</h3><p>${esc(text)}</p><div class="acts">${actions.map((a,i)=>`<button class="btn ${a[2]||'btn-ghost'}" data-i="${i}">${esc(a[0])}</button>`).join('')}</div></div>`;
+  const end=v=>{w.remove();document.removeEventListener('keydown',key,true);if(last&&last.focus)last.focus();res(v);};
+  const key=e=>{if(e.key==='Escape'){e.stopPropagation();end(null);}};
+  document.addEventListener('keydown',key,true);
+  w.onclick=e=>{if(e.target===w)return end(null);const b=e.target.closest('button');if(b)end(actions[b.dataset.i][1]);};
+  document.body.appendChild(w);w.querySelector('button').focus();
+});}
+const tell=(t,m)=>ask(t,m,[['OK',true,'btn-primary']]);
+function toast(m){document.querySelectorAll('.toast').forEach(x=>x.remove());const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),3500);}
+const DRAFT_TITLE='Untitled draft';
+const ready=l=>!!(l.rent_amount_cents>0&&l.title&&l.title!==DRAFT_TITLE&&(l.area_id||l.is_demo));
+const stName=s=>({live:'Live',paused:'Paused',draft:'Draft'}[s]||s);
+function dropFiles(urls){const by={};urls.filter(Boolean).forEach(u=>{const m=String(u).split('/object/public/')[1];if(!m)return;const k=m.indexOf('/'),b=m.slice(0,k);if(b==='listing-photos'||b==='listing-videos')(by[b]=by[b]||[]).push(decodeURIComponent(m.slice(k+1)));});
+  return Promise.all(Object.entries(by).map(([b,f])=>db.storage.from(b).remove(f).catch(()=>{})));}
+const filesOf=l=>[...(Array.isArray(l.photos)?l.photos:[]),...(Array.isArray(l.videos)?l.videos:[]).flatMap(v=>v?[v.url,v.poster]:[])];
+
 /* ---------- listings ---------- */
 async function renderListings(body){
   body.innerHTML='<div class="loading">Loading your listings…</div>';
   const {data:rows,error}=await db.from('listings')
-    .select('id,title,status,rent_amount_cents,rent_currency,billing_period,bedrooms,furnished,photos,area_label,market_id,last_confirmed_at,unlock_price_usd_cents,locations:area_id(name)')
+    .select('id,title,status,rent_amount_cents,rent_currency,billing_period,photos,area_label,area_id,is_demo,locations:area_id(name)')
     .eq('agent_id',STATE.agent.id).order('created_at',{ascending:false});
   if(error){body.innerHTML=`<div class="empty">Could not load listings: ${esc(error.message)}</div>`;return;}
-  if(!rows||!rows.length){body.innerHTML=`<div class="empty"><h3 style="margin-bottom:6px">No listings yet</h3><p>Post your first vacant home. It takes a couple of minutes.</p><button class="btn btn-primary" style="margin-top:14px" onclick="openListing(null)">+ Add a listing</button></div>`;return;}
-  body.innerHTML=`<div class="cards">${rows.map(l=>{
-    const area=(l.locations&&l.locations.name)||l.area_label||'';
+  if(!rows||!rows.length){body.innerHTML=`<div class="empty"><h3 style="margin-bottom:6px">No listings yet</h3><p>Post your first vacant home. You can save a draft and finish it later.</p><button class="btn btn-primary" style="margin-top:14px" onclick="openListing(null)">+ Add a listing</button></div>`;return;}
+  const n=s=>rows.filter(l=>l.status===s).length,f=STATE.lf||'all',list=f==='all'?rows:rows.filter(l=>l.status===f);
+  body.innerHTML=`<div class="fchips">${[['all','All',rows.length],['live','Live',n('live')],['draft','Drafts',n('draft')],['paused','Paused',n('paused')]].map(([k,t,c])=>`<button class="${f===k?'on':''}" aria-pressed="${f===k}" onclick="filterMine('${k}')">${t} ${c}</button>`).join('')}</div>
+  ${list.length?'':'<div class="empty">Nothing here right now.</div>'}<div class="cards">${list.map(l=>{
+    const area=(l.locations&&l.locations.name)||l.area_label||'',st=l.status||'draft',ok=ready(l);
     const ph=(l.photos&&l.photos.length)?`background-image:url('${esc(l.photos[0])}')`:`background:${grad(l.id)}`;
-    const st=l.status||'draft';
     return `<div class="lcard">
-      <div class="ph" style="${ph}"><span class="st st-${st}">${st==='live'?'Live':st==='paused'?'Paused':'Draft'}</span></div>
+      <div class="ph" style="${ph}"><span class="st st-${esc(st)}">${esc(stName(st))}</span></div>
       <div class="lb">
-        <div class="rent">${money(l.rent_amount_cents,l.rent_currency)} <span class="muted" style="font-size:12.5px;font-weight:500">/${esc(l.billing_period||'month')}</span></div>
-        <div class="ttl">${esc(l.title||'Untitled')}</div>
+        <div class="rent">${l.rent_amount_cents>0?`${money(l.rent_amount_cents,l.rent_currency)} <span class="muted" style="font-size:12.5px;font-weight:500">/${esc(l.billing_period||'month')}</span>`:'<span class="muted" style="font-size:15px">Rent not set</span>'}</div>
+        <div class="ttl">${esc(l.title||DRAFT_TITLE)}</div>
         <div class="muted" style="font-size:13px">📍 ${esc(area||'Location not set')}</div>
+        ${st==='draft'?'<div class="muted" style="font-size:12.5px">Only you can see this draft.</div>':''}
         <div class="lrow">
-          <button class="btn-sm btn-ghost" style="flex:1" onclick="openListing('${l.id}')">Edit</button>
-          <button class="btn-sm btn-ghost" onclick="toggleLive('${l.id}','${st}')">${st==='live'?'Pause':'Set live'}</button>
+          <button class="btn-sm ${ok?'btn-ghost':'btn-primary'}" style="flex:1" onclick="openListing('${l.id}')">${ok?'Edit':'Finish draft'}</button>
+          ${ok?`<button class="btn-sm btn-ghost" onclick="toggleLive('${l.id}','${esc(st)}')">${st==='live'?'Pause':'Publish'}</button>`:''}
           <button class="btn-sm btn-danger" onclick="delListing('${l.id}')">Delete</button>
         </div>
       </div></div>`;
   }).join('')}</div>`;
 }
+function filterMine(k){STATE.lf=k;renderTab();}
 async function toggleLive(id,st){
-  const next=st==='live'?'paused':'live';
-  const patch={status:next};
-  if(next==='live')patch.last_confirmed_at=new Date().toISOString();
-  const {error}=await db.from('listings').update(patch).eq('id',id);
-  if(error)alert('Could not update: '+error.message); else renderTab();
+  const next=st==='live'?'paused':'live',patch={status:next};
+  if(next==='live'){
+    const c=await db.from('listing_private').select('contact_phone,contact_whatsapp').eq('listing_id',id).maybeSingle();
+    if(c.error||!c.data||!(c.data.contact_phone||c.data.contact_whatsapp)){if(await ask('Add a contact number first','Renters pay to reach you, so a home needs a phone or WhatsApp number before it goes live.',[['Add it now',true,'btn-primary'],['Not now',null]]))openListing(id);return;}
+    patch.last_confirmed_at=new Date().toISOString();
+  }
+  const {data,error}=await db.from('listings').update(patch).eq('id',id).select('id');
+  if(error||!data||!data.length)return tell('Could not update this home',error?error.message:'This account is not allowed to change it.');
+  toast(next==='live'?'Home is live':'Home paused. Renters can no longer see it.');renderTab();
 }
 async function delListing(id){
-  if(!confirm('Delete this listing? This cannot be undone.'))return;
-  const {error}=await db.from('listings').delete().eq('id',id);
-  if(error)alert('Could not delete: '+error.message); else renderTab();
+  const {data:l}=await db.from('listings').select('title,status,photos,videos').eq('id',id).maybeSingle();
+  if(!l)return renderTab();
+  const c=await ask('Delete this home?',`"${l.title}" and its photos and video will be deleted for good. This cannot be undone.`,[['Keep it',null,'btn-primary'],...(l.status==='live'?[['Pause it instead','pause']]:[]),['Delete for good','del','btn-danger']]);
+  if(c==='pause')return toggleLive(id,'live');
+  if(c!=='del')return;
+  const {data,error}=await db.from('listings').delete().eq('id',id).select('id');
+  if(error)return tell('Could not delete this home',/foreign key/i.test(error.message)?'This home has payment records, so it must be kept. Pause it to hide it from renters.':error.message);
+  if(!data||!data.length)return tell('Could not delete this home','This account is not allowed to delete it.');
+  await dropFiles(filesOf(l));toast('Home deleted');renderTab();
 }
 
 /* ---------- listing editor ---------- */
 async function openListing(id){
-  STATE.editing={id:id||null,photos:[],videos:[],oldVideos:[],market_id:null,county_id:null,area_id:null};
+  STATE.editing={id:id||null,photos:[],videos:[],old:[],busy:0,status:'draft',market_id:null,county_id:null,area_id:null};
   openModal(id?'Edit listing':'Add a listing');
+  const ed=STATE.editing;document.getElementById('editNote').innerHTML='';document.getElementById('mFoot').innerHTML='';
   const mb=document.getElementById('mBody');mb.innerHTML='<div class="loading">Loading…</div>';
   let l={bedrooms:1,bathrooms:1,billing_period:'month',rent_currency:'KES',advance_months:1,status:'draft',photos:[],unlock_price_usd_cents:UNLOCK_DEFAULT_CENTS};
   if(id){
     const {data}=await db.from('listings').select('*').eq('id',id).maybeSingle();
-    if(data)l=data;
+    if(STATE.editing!==ed)return;
+    if(!data||(data.agent_id!==STATE.agent.id&&STATE.agent.role!=='admin')){mb.innerHTML='<div class="note note-err">This home is not in your account.</div>';return;}
+    l=data;if(l.title===DRAFT_TITLE)l.title='';
     const pv=await db.from('listing_private').select('contact_phone,contact_whatsapp,directions').eq('listing_id',id).maybeSingle();
     if(pv.error){mb.innerHTML='<div class="note note-err">Could not load the contact details for this listing. Please close this and try again.</div>';return;}
     if(pv.data)l={...l,...pv.data};
   }
   STATE.editing.photos=Array.isArray(l.photos)?l.photos.slice():[];
-  STATE.editing.videos=Array.isArray(l.videos)?l.videos.slice():[];STATE.editing.oldVideos=STATE.editing.videos.slice();
+  STATE.editing.videos=Array.isArray(l.videos)?l.videos.slice():[];ed.old=filesOf(l);ed.status=l.status||'draft';ed.demo=!!l.is_demo;
   const homeMk=STATE.markets.find(m=>m.code.toUpperCase()==='KE')||STATE.markets[0];
   STATE.editing.market_id=l.market_id||(homeMk&&homeMk.id);
   STATE.editing.county_id=null;
@@ -384,24 +438,41 @@ async function openListing(id){
     <label class="lbl">Description</label><textarea class="inp" id="fDesc" placeholder="What makes this home worth it — light, water, security, transport…">${esc(l.description||'')}</textarea>
     <h3 style="font-size:15px;margin:18px 0 4px">Direct contact <span class="muted" style="font-weight:400;font-size:13px">(revealed only after a renter pays US$2)</span></h3>
     <div class="grid2">
-      <div><label class="lbl">Contact phone</label><input class="inp" id="fPhone" value="${esc(l.contact_phone||STATE.agent.phone||'')}" inputmode="tel"></div>
-      <div><label class="lbl">WhatsApp</label><input class="inp" id="fWa" value="${esc(l.contact_whatsapp||STATE.agent.phone||'')}" inputmode="tel"></div>
+      <div><label class="lbl">Contact phone</label><input class="inp" id="fPhone" value="${esc(l.contact_phone||(id?'':STATE.agent.phone)||'')}" inputmode="tel"></div>
+      <div><label class="lbl">WhatsApp</label><input class="inp" id="fWa" value="${esc(l.contact_whatsapp||(id?'':STATE.agent.phone)||'')}" inputmode="tel"></div>
     </div>
     <label class="lbl">Directions to the building</label><textarea class="inp" id="fDir" placeholder="Landmark, road, gate colour, floor…">${esc(l.directions||'')}</textarea>
-    <label class="lbl" style="margin-top:16px">Photos <span class="muted" style="font-weight:400">· up to ${MAX_PHOTOS} · resized &amp; watermarked “Rent Space Africa” automatically</span></label>
+    <label class="lbl" for="photoInput" style="margin-top:22px">Photos</label><span class="hint">Add up to ${MAX_PHOTOS}. We resize them and add the Rent Space Africa logo for you. The first photo is the cover.</span>
     <div class="photos" id="photoStrip"></div>
-    <label class="uploader" id="photoUp">＋ Add photos<input type="file" accept="image/*" multiple style="display:none" id="photoInput" onchange="onPhotos(event)"></label>
-    <label class="lbl" style="margin-top:16px">Video <span class="muted" style="font-weight:400">· 1 per home · up to ${MAX_VIDEO_SECS} seconds · made smaller &amp; watermarked automatically</span></label>
+    <label class="uploader" id="photoUp">＋ Add photos<input type="file" accept="image/*" multiple id="photoInput" onchange="onPhotos(event)"></label>
+    <label class="lbl" for="videoInput" style="margin-top:24px">Video</label><span class="hint">Add 1 video, up to ${MAX_VIDEO_SECS} seconds. We make it smaller and add the logo for you.</span>
     <div class="photos" id="videoStrip"></div>
-    <label class="uploader" id="videoUp">＋ Add a video<input type="file" accept="video/*" style="display:none" id="videoInput" onchange="onVideos(event)"></label>
-    <div id="videoNote"></div>
-    <div id="editNote"></div>`;
+    <label class="uploader" id="videoUp">＋ Add a video<input type="file" accept="video/*" id="videoInput" onchange="onVideos(event)"></label>
+    <div id="videoNote"></div>`;
   await renderLoc();
   renderPhotoStrip();renderVideoStrip();
-  document.getElementById('photoUp').onclick=(e)=>{if(e.target.tagName!=='INPUT')document.getElementById('photoInput').click();};
-  document.getElementById('mFoot').innerHTML=`<button class="btn btn-ghost btn-sm" onclick="closeModal()">Cancel</button>
-    <button class="btn btn-primary btn-sm" id="saveBtn" onclick="saveListing()">${id?'Save changes':'Create listing'}</button>`;
+  if(STATE.editing!==ed)return;
+  const st=ed.status,B=(m,t,c)=>`<button class="btn ${c} btn-sm" data-save="${m}" onclick="saveListing('${m}')">${t}</button>`;
+  document.getElementById('mFoot').innerHTML=st==='live'?B('live','Save changes','btn-primary'):st==='draft'?B('draft','Save draft','btn-ghost')+B('live','Publish home','btn-primary'):B(st,'Save changes','btn-ghost')+B('live','Save and publish','btn-primary');
+  ed.snap=formState();
 }
+function formState(){const e=STATE.editing;return JSON.stringify([[...document.querySelectorAll('#mBody .inp')].map(x=>x.value),e&&e.photos,e&&e.videos]);}
+const isDirty=()=>!!(STATE.editing&&STATE.editing.snap&&(STATE.editing.busy||STATE.editing.snap!==formState()));
+function setBusy(ed,d){ed.busy+=d;if(STATE.editing===ed)document.querySelectorAll('[data-save]').forEach(b=>b.disabled=ed.busy>0);}
+function hideGuide(){const g=document.querySelector('.guide');if(g){g.open=false;document.getElementById('mBody').scrollTop=0;}}
+/* closing never loses work: the guide folds first, then we ask */
+async function tryClose(){
+  const g=document.querySelector('.guide');if(g&&g.open){hideGuide();toast('Guide closed. Your listing is still open.');return;}
+  if(document.querySelector('.dlgw'))return;
+  const ed=STATE.editing;if(!isDirty())return closeModal();
+  if(ed.busy){if(await ask('Your upload is still running','Closing now stops the upload and loses changes you have not saved.',[['Keep the form open',null,'btn-primary'],['Close and lose changes',true,'btn-danger']]))discard(ed);return;}
+  const acts=[['Keep editing',null,'btn-primary']];if(ed.status==='draft')acts.push(['Save as draft and close','draft']);acts.push([ed.id?'Close and lose changes':'Discard this listing','drop','btn-danger']);
+  const c=await ask('Close this listing?',ed.status==='draft'?'You have work that is not saved yet.':'Your latest changes are not saved yet.',acts);
+  if(c==='draft')saveListing('draft');else if(c==='drop')discard(ed);
+}
+function discard(ed){const keep=new Set(ed.old);const gone=filesOf(ed).filter(u=>!keep.has(u));closeModal();dropFiles(gone);}
+addEventListener('beforeunload',e=>{if(isDirty()){e.preventDefault();e.returnValue='';}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('modal').classList.contains('on'))tryClose();});
 async function renderLoc(){
   const wrap=document.getElementById('locWrap');if(!wrap)return;
   const mid=STATE.editing.market_id;
@@ -435,7 +506,7 @@ async function onCounty(){
 /* ---------- card-anatomy guide (what shows where) ---------- */
 function cardGuideHTML(){
   return `<details class="guide">
-    <summary><span>👁</span> What shows where on the renter's card? <span class="gtog">show</span></summary>
+    <summary><span>👁</span> What shows where on the renter's card? <span class="gtog"><span class="gopen">Show guide</span><span class="gshut">Hide guide</span></span></summary>
     <div class="guide-in">
       <div class="gcard">
         <div class="gphoto"><span class="gb gb1">1</span><span class="gtag">2 Bedroom</span><span class="gfresh"><span class="gdot"></span>Confirmed 2d</span><span class="gb gb2">2</span></div>
@@ -456,6 +527,7 @@ function cardGuideHTML(){
         <li><b>7</b><span>Fixed US$2 unlock. Your <u>phone, WhatsApp &amp; directions</u> stay hidden until a renter pays.</span></li>
       </ol>
     </div>
+    <button type="button" class="btn btn-ghost btn-sm ghide" onclick="hideGuide()">Got it, back to my listing</button>
   </details>`;
 }
 function renderPhotoStrip(){
@@ -510,24 +582,27 @@ function roundRect(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+
 
 async function onPhotos(ev){
   let files=[...ev.target.files];ev.target.value='';
-  if(!files.length)return;
+  const ed=STATE.editing;if(!files.length||!ed)return;
   const note=document.getElementById('editNote');
-  const room=MAX_PHOTOS-STATE.editing.photos.length;
+  const room=MAX_PHOTOS-ed.photos.length;
   if(room<=0){note.innerHTML=`<div class="note note-err">You can upload up to ${MAX_PHOTOS} photos. Remove one to add another.</div>`;return;}
   if(files.length>room){files=files.slice(0,room);note.innerHTML=`<div class="note note-info">Only ${room} more photo${room>1?'s':''} allowed (max ${MAX_PHOTOS}); extra files skipped.</div>`;}
   note.innerHTML=note.innerHTML+`<div class="note note-info">Watermarking and uploading ${files.length} photo${files.length>1?'s':''}…</div>`;
+  setBusy(ed,1);let fail='';
   for(const f of files){
+    if(STATE.editing!==ed)break;
     try{
       const blob=await watermark(f);
       const path=`${STATE.agent.id}/${Date.now()}_${Math.random().toString(36).slice(2,8)}.jpg`;
       const {error}=await db.storage.from('listing-photos').upload(path,blob,{contentType:'image/jpeg',upsert:false});
       if(error)throw error;
       const {data}=db.storage.from('listing-photos').getPublicUrl(path);
-      STATE.editing.photos.push(data.publicUrl);
+      if(STATE.editing!==ed){dropFiles([data.publicUrl]);break;}
+      ed.photos.push(data.publicUrl);
       renderPhotoStrip();
-    }catch(e){note.innerHTML=`<div class="note note-err">Upload failed: ${esc(e.message||e)}</div>`;return;}
+    }catch(e){fail=`<div class="note note-err">${esc(f.name)} could not be uploaded: ${esc(e.message||'this file could not be read as a photo')}</div>`;}
   }
-  note.innerHTML='';
+  setBusy(ed,-1);if(STATE.editing===ed)note.innerHTML=fail;
 }
 
 /* ---------- videos: shrink to 720p, stamp the logo, upload ---------- */
@@ -566,12 +641,12 @@ async function shrinkVideo(v,ac,onPct){
 }
 async function onVideos(ev){
   let files=[...ev.target.files];ev.target.value='';if(!files.length)return;
-  const ed=STATE.editing,note=document.getElementById('videoNote'),save=document.getElementById('saveBtn'),up=document.getElementById('videoInput');
+  const ed=STATE.editing,note=document.getElementById('videoNote'),up=document.getElementById('videoInput');
   const msgs=[],err=m=>{msgs.push(m);};
   const room=MAX_VIDEOS-ed.videos.length;
   if(files.length>room){err('Each home can have 1 video. Remove the current one to add a different one.');files=files.slice(0,Math.max(0,room));}
   let ac=null;try{ac=new (window.AudioContext||window.webkitAudioContext)();ac.resume();}catch(e){}
-  if(save)save.disabled=true;up.disabled=true;
+  setBusy(ed,1);up.disabled=true;
   for(let n=0;n<files.length&&STATE.editing===ed;n++){
     const f=files[n],label=files.length>1?`video ${n+1} of ${files.length}`:'your video';let v=null;
     const show=(t,p)=>{note.innerHTML=`<div class="note note-info">${t}<div class="vbar"><i style="width:${p}%"></i></div></div>`;};
@@ -594,67 +669,62 @@ async function onVideos(ev){
       const u=await db.storage.from('listing-videos').upload(path,out.blob,{contentType:out.type,upsert:false});if(u.error)throw u.error;
       let poster='';
       if(out.poster){const q=await db.storage.from('listing-photos').upload(base+'_poster.jpg',out.poster,{contentType:'image/jpeg',upsert:false});if(!q.error)poster=db.storage.from('listing-photos').getPublicUrl(base+'_poster.jpg').data.publicUrl;}
-      ed.videos.push({url:db.storage.from('listing-videos').getPublicUrl(path).data.publicUrl,poster,secs});
+      const url=db.storage.from('listing-videos').getPublicUrl(path).data.publicUrl;
+      if(STATE.editing!==ed){dropFiles([url,poster]);break;}
+      ed.videos.push({url,poster,secs});
       if(STATE.editing===ed)renderVideoStrip();
     }catch(e){err(esc(f.name)+': '+esc(e.message||e));}
     finally{if(v)URL.revokeObjectURL(v.src);}
   }
   try{ac&&ac.close();}catch(e){}
-  if(STATE.editing!==ed)return;
-  if(save)save.disabled=false;up.disabled=false;
+  setBusy(ed,-1);if(STATE.editing!==ed)return;
+  up.disabled=false;
   note.innerHTML=msgs.map(m=>`<div class="note note-err">${m}</div>`).join('');
 }
-/* free the space used by videos the partner removed */
-async function cleanVideos(){
-  const keep=new Set(STATE.editing.videos.map(v=>v.url)),mark='/listing-videos/';
-  const gone=STATE.editing.oldVideos.filter(v=>v&&v.url&&!keep.has(v.url)&&v.url.includes(mark)).map(v=>v.url.split(mark)[1]);
-  if(gone.length)try{await db.storage.from('listing-videos').remove(gone);}catch(e){}
-}
-
-async function saveListing(){
-  const btn=document.getElementById('saveBtn');btn.disabled=true;btn.textContent='Saving…';
-  const note=document.getElementById('editNote');
-  const title=(document.getElementById('fTitle').value||'').trim();
-  const areaId=document.getElementById('fArea').value||null;
-  const areaSel=document.getElementById('fArea');const areaLabel=areaId?areaSel.options[areaSel.selectedIndex].text:null;
-  const rent=Math.round(parseFloat(document.getElementById('fRent').value||'0')*100);
-  if(!title){note.innerHTML='<div class="note note-err">Please add a title.</div>';btn.disabled=false;btn.textContent='Save';return;}
-  if(!areaId){note.innerHTML='<div class="note note-err">Please choose the area or city.</div>';btn.disabled=false;btn.textContent='Save';return;}
-  if(!rent){note.innerHTML='<div class="note note-err">Please enter the rent.</div>';btn.disabled=false;btn.textContent='Save';return;}
-  const beds=parseInt(document.getElementById('fBeds').value,10);
-  const dep=Math.round(parseFloat(document.getElementById('fDep').value||'0')*100);
-  const adv=parseInt(document.getElementById('fAdv').value||'1',10);
-  const rentCur=document.getElementById('fCur').value;
-  const bill=document.getElementById('fBill').value;
-  const moveIn=dep+rent*adv;
+const num=id=>{const v=parseFloat((document.getElementById(id).value||'').replace(/[^0-9.]/g,''));return isFinite(v)?v:0;};
+/* mode: draft (anything goes), paused, or live (must be complete) */
+async function saveListing(mode){
+  const ed=STATE.editing;if(!ed||ed.busy)return;
+  const $=x=>document.getElementById(x),val=x=>($(x).value||'').trim(),note=$('editNote');note.innerHTML='';
+  document.querySelectorAll('.bad').forEach(x=>x.classList.remove('bad'));
+  const areaId=$('fArea').value||null,areaLabel=areaId?$('fArea').selectedOptions[0].text:null,rent=Math.round(num('fRent')*100),phone=val('fPhone'),wa=val('fWa');
+  if(mode==='live'){
+    const miss=[[!val('fTitle'),'fTitle','Add a title.'],[!areaId&&!ed.demo,'fArea','Choose the area or city.'],[rent<=0,'fRent','Enter the rent.'],[!phone&&!wa&&!ed.demo,'fPhone','Add a phone or WhatsApp number.']].filter(m=>m[0]);
+    if(miss.length){
+      hideGuide();miss.forEach(m=>$(m[1]).classList.add('bad'));$(miss[0][1]).scrollIntoView({block:'center'});$(miss[0][1]).focus({preventScroll:true});
+      note.innerHTML=`<div class="note note-err">Before this home can go live: ${miss.map(m=>m[2]).join(' ')}${ed.status==='draft'?' Or save it as a draft and finish later.':''}</div>`;return;
+    }
+  }
+  const dep=Math.round(num('fDep')*100),adv=Math.max(0,Math.round(num('fAdv')))||1;
   const rec={
-    agent_id:STATE.agent.id,
-    market_id:document.getElementById('fMarket').value,
-    area_id:areaId,area_label:areaLabel,
-    property_type:document.getElementById('fType').value,
-    title,description:(document.getElementById('fDesc').value||'').trim(),
-    rent_amount_cents:rent,rent_currency:rentCur,billing_period:bill,
-    bedrooms:beds,bathrooms:parseInt(document.getElementById('fBaths').value,10),
-    furnished:document.getElementById('fFurn').value==='true',
-    deposit_cents:dep,advance_months:adv,move_in_total_cents:moveIn,
-    area_sqm:parseFloat(document.getElementById('fSqm').value)||null,
-    available_from:document.getElementById('fAvail').value||null,
-    unlock_price_usd_cents:UNLOCK_DEFAULT_CENTS,
-    photos:STATE.editing.photos,
-    videos:STATE.editing.videos,
-    last_confirmed_at:new Date().toISOString()
+    market_id:$('fMarket').value,property_type:$('fType').value,
+    title:val('fTitle')||DRAFT_TITLE,description:val('fDesc'),
+    rent_amount_cents:rent,rent_currency:$('fCur').value,billing_period:$('fBill').value,
+    bedrooms:parseInt($('fBeds').value,10),bathrooms:parseInt($('fBaths').value,10),
+    furnished:$('fFurn').value==='true',deposit_cents:dep,advance_months:adv,move_in_total_cents:dep+rent*adv,
+    area_sqm:num('fSqm')||null,available_from:$('fAvail').value||null,
+    photos:ed.photos,videos:ed.videos
   };
+  if(areaId||!ed.demo){rec.area_id=areaId;rec.area_label=areaLabel;}
+  const btn=document.querySelector(`[data-save="${mode}"]`),txt=btn&&btn.textContent;setBusy(ed,1);if(btn)btn.textContent='Saving…';
   try{
-    let error;
-    if(STATE.editing.id){({error}=await db.from('listings').update(rec).eq('id',STATE.editing.id));}
-    else{rec.status='draft';const res=await db.from('listings').insert(rec).select('id').single();error=res.error;if(!error)STATE.editing.id=res.data.id;}
-    if(error)throw error;
+    if(ed.id){
+      const u=await db.from('listings').update(rec).eq('id',ed.id).select('id');if(u.error)throw u.error;
+      if(!u.data||!u.data.length)throw new Error('this account is not allowed to change this home.');
+    }else{
+      const n=await db.from('listings').insert({...rec,agent_id:STATE.agent.id,status:'draft',unlock_price_usd_cents:UNLOCK_DEFAULT_CENTS}).select('id').single();
+      if(n.error)throw n.error;ed.id=n.data.id;
+    }
     /* contact details live in a private table the public cannot read */
-    const pv=await db.from('listing_private').upsert({listing_id:STATE.editing.id,contact_phone:(document.getElementById('fPhone').value||'').trim()||null,contact_whatsapp:(document.getElementById('fWa').value||'').trim()||null,directions:(document.getElementById('fDir').value||'').trim()||null,updated_at:new Date().toISOString()},{onConflict:'listing_id'});
+    const pv=await db.from('listing_private').upsert({listing_id:ed.id,contact_phone:phone||null,contact_whatsapp:wa||null,directions:val('fDir')||null,updated_at:new Date().toISOString()},{onConflict:'listing_id'});
     if(pv.error)throw pv.error;
-    await cleanVideos();
-    closeModal();renderTab();
-  }catch(e){note.innerHTML=`<div class="note note-err">Could not save: ${esc(e.message||e)}</div>`;btn.disabled=false;btn.textContent='Save';}
+    /* only goes live once everything else is stored */
+    if(mode==='live'){const g=await db.from('listings').update({status:'live',last_confirmed_at:new Date().toISOString()}).eq('id',ed.id);if(g.error)throw g.error;}
+    const keep=new Set(filesOf(ed));dropFiles(ed.old.filter(u=>!keep.has(u)));
+    const was=ed.status;setBusy(ed,-1);closeModal();toast(mode==='draft'?'Draft saved. Find it under Drafts.':mode==='live'&&was!=='live'?'Your home is live':'Changes saved');
+    if(STATE.lf&&STATE.lf!=='all'&&STATE.lf!==mode)STATE.lf='all';
+    renderTab();
+  }catch(e){setBusy(ed,-1);if(btn)btn.textContent=txt;note.innerHTML=`<div class="note note-err">Could not save: ${esc(e.message||e)}</div>`;}
 }
 
 /* ---------- earnings ---------- */
@@ -751,7 +821,7 @@ async function verify2FA(){
   }catch(e){ note.innerHTML=`<div class="note note-err">${esc(e.message||'Code did not match. Try the current code.')}</div>`;btn.disabled=false;btn.textContent='Verify & turn on'; }
 }
 async function disable2FA(id){
-  if(!confirm('Turn off two-factor authentication? Your account will be less protected.'))return;
+  if(!await ask('Turn off two-factor authentication?','Your account will be less protected.',[['Keep it on',null,'btn-primary'],['Turn it off',true,'btn-danger']]))return;
   const note=document.getElementById('mfaNote');
   try{ const {error}=await db.auth.mfa.unenroll({factorId:id}); if(error)throw error; await renderMfa(); }
   catch(e){ if(note)note.innerHTML=`<div class="note note-err">${esc(e.message||e)}</div>`; }
@@ -813,52 +883,66 @@ async function saveProfile(){
 
 /* ---------- admin ---------- */
 async function renderAdmin(body){
-  body.innerHTML='<div class="loading">Loading admin data…</div>';
-  const [{data:agents},{data:listings},{data:earnings}]=await Promise.all([
-    db.from('agents').select('id,email,full_name,company,role,status,created_at').is('deleted_at',null).order('created_at',{ascending:false}),
-    db.from('listings').select('id,status',{count:'exact'}),
+  if(STATE.agent.role!=='admin'){STATE.tab='listings';return renderDash();}
+  body.innerHTML='<div class="loading">Loading everything…</div>';
+  const [A,L,E]=await Promise.all([
+    db.from('agents').select('id,email,full_name,company,phone,role,status,created_at,deleted_at').order('created_at',{ascending:false}),
+    db.from('listings').select('id,title,status,rent_amount_cents,rent_currency,billing_period,agent_id,area_id,is_demo,area_label,market_id,locations:area_id(name)').order('created_at',{ascending:false}).limit(1000),
     db.from('earnings').select('amount_usd_cents')
   ]);
-  const totalEarn=(earnings||[]).reduce((s,r)=>s+(r.amount_usd_cents||0),0);
-  const live=(listings||[]).filter(l=>l.status==='live').length;
-  body.innerHTML=`
+  const bad=A.error||L.error||E.error;if(bad){body.innerHTML=`<div class="empty">Could not load the admin view: ${esc(bad.message)}</div>`;return;}
+  STATE.adm={agents:A.data,listings:L.data,earn:E.data.reduce((s,r)=>s+(r.amount_usd_cents||0),0)};
+  body.innerHTML='<div id="admTop"></div><div id="admList"></div>';drawAdmin();
+}
+function drawAdmin(){
+  const {agents,listings,earn}=STATE.adm,on=agents.filter(a=>!a.deleted_at),off=agents.filter(a=>a.deleted_at),others=on.filter(a=>a.id!==STATE.agent.id);
+  const cnt=id=>listings.filter(l=>l.agent_id===id).length,st=s=>listings.filter(l=>l.status===s).length;
+  const row=a=>`<tr>
+      <td><b style="color:var(--ink)">${esc(a.full_name||'No name yet')}</b>${a.company?`<div class="muted" style="font-size:12px">${esc(a.company)}</div>`:''}</td>
+      <td class="muted">${esc(a.email)}${a.phone?`<div style="font-size:12px">${esc(a.phone)}</div>`:''}</td>
+      <td><button class="btn-sm btn-ghost" onclick="admBy('${a.id}')">${cnt(a.id)} home${cnt(a.id)===1?'':'s'}</button></td>
+      <td>${a.role==='admin'?'<span class="pill pill-admin">Super admin</span> ':''}<span class="pill pill-${a.deleted_at?'deactivated':esc(a.status)}">${a.deleted_at?'deleted':esc(a.status)}</span></td>
+      <td><div class="acell">${a.id===STATE.agent.id?'<span class="muted" style="font-size:12.5px">This is you, so you cannot lock yourself out</span>':a.deleted_at?`<button class="btn-sm btn-ghost" onclick="agentAct('${a.id}','restore')">Restore</button>`:`
+        ${a.status!=='active'?`<button class="btn-sm btn-primary" onclick="agentAct('${a.id}','active')">Activate</button>`:''}
+        ${a.status!=='deactivated'?`<button class="btn-sm btn-ghost" onclick="agentAct('${a.id}','deactivated')">Deactivate</button>`:''}
+        ${a.status!=='blocked'?`<button class="btn-sm btn-danger" onclick="agentAct('${a.id}','blocked')">Block</button>`:''}
+        <button class="btn-sm btn-danger" onclick="agentAct('${a.id}','delete')">Delete</button>`}</div></td></tr>`;
+  document.getElementById('admTop').innerHTML=`
     <div class="stat-row">
-      <div class="stat"><div class="k">Partners</div><div class="v">${(agents||[]).length}</div></div>
-      <div class="stat"><div class="k">Listings</div><div class="v">${(listings||[]).length} <small>${live} live</small></div></div>
-      <div class="stat"><div class="k">Total partner earnings</div><div class="v">${usd(totalEarn)}</div></div>
+      <div class="stat"><div class="k">Partners</div><div class="v">${others.length}</div></div>
+      <div class="stat"><div class="k">All homes</div><div class="v">${listings.length} <small>${st('live')} live, ${st('draft')} draft</small></div></div>
+      <div class="stat"><div class="k">Partner earnings</div><div class="v">${usd(earn)}</div></div>
     </div>
     <div class="panel"><h3>Partners</h3>
-    <table class="tbl"><thead><tr><th>Partner</th><th>Email</th><th>Role</th><th>Status</th><th style="text-align:right">Actions</th></tr></thead><tbody>
-    ${(agents||[]).map(a=>`<tr>
-      <td><b style="color:var(--ink)">${esc(a.full_name||'—')}</b>${a.company?`<div class="muted" style="font-size:12px">${esc(a.company)}</div>`:''}</td>
-      <td class="muted">${esc(a.email)}</td>
-      <td>${a.role==='admin'?'<span class="pill pill-admin">Admin</span>':'Partner'}</td>
-      <td><span class="pill pill-${a.status}">${a.status}</span></td>
-      <td style="text-align:right;white-space:nowrap">
-        ${a.id===STATE.agent.id?'<span class="muted" style="font-size:12px">you</span>':`
-        ${a.status!=='active'?`<button class="btn-sm btn-ghost" onclick="setAgentStatus('${a.id}','active')">Activate</button>`:''}
-        ${a.status!=='deactivated'?`<button class="btn-sm btn-ghost" onclick="setAgentStatus('${a.id}','deactivated')">Deactivate</button>`:''}
-        ${a.status!=='blocked'?`<button class="btn-sm btn-danger" onclick="setAgentStatus('${a.id}','blocked')">Block</button>`:''}
-        <button class="btn-sm btn-danger" onclick="delAgent('${a.id}','${esc((a.full_name||a.email).replace(/'/g,''))}')">Delete</button>`}
-      </td></tr>`).join('')}
-    </tbody></table></div>`;
+    ${others.length?'':'<div class="note note-info" style="margin:0 0 12px"><b>No partners have signed up yet.</b> Yours is the only account. When a partner registers they appear here with Deactivate, Block and Delete buttons.</div>'}
+    <div class="tscroll"><table class="tbl"><thead><tr><th>Name</th><th>Contact</th><th>Homes</th><th>Status</th><th style="text-align:right">Actions</th></tr></thead><tbody>${on.map(row).join('')}</tbody></table></div>
+    ${off.length?`<details style="margin-top:14px"><summary style="cursor:pointer;font-weight:600;font-size:14px">Deleted partners (${off.length})</summary><div class="tscroll"><table class="tbl"><tbody>${off.map(row).join('')}</tbody></table></div></details>`:''}</div>`;
+  drawAdmList();
 }
-async function updateAgent(id,patch){
+function admBy(id){STATE.admF={by:id};drawAdmList();document.getElementById('admList').scrollIntoView({behavior:'smooth'});}
+function admFilter(k,v){STATE.admF={...(STATE.admF||{}),[k]:v};drawAdmList();}
+function drawAdmList(){
+  const {agents,listings}=STATE.adm,F=STATE.admF||{},who=id=>agents.find(a=>a.id===id);
+  const nm=l=>{const a=who(l.agent_id);return a?(a.full_name||a.email):l.is_demo?'Sample home':'No partner';};
+  const list=listings.filter(l=>(!F.st||l.status===F.st)&&(!F.by||l.agent_id===F.by));
+  document.getElementById('admList').innerHTML=`<div class="panel"><h3>Homes from every partner</h3>
+    <div class="fchips">${[['','All'],['live','Live'],['draft','Drafts'],['paused','Paused']].map(([k,t])=>`<button class="${(F.st||'')===k?'on':''}" onclick="admFilter('st','${k}')">${t}</button>`).join('')}${F.by?`<button class="on" onclick="admFilter('by','')">${esc((who(F.by)||{}).full_name||'Partner')} ✕</button>`:''}</div>
+    ${list.length?`<div class="tscroll"><table class="tbl"><thead><tr><th>Home</th><th>Partner</th><th>Rent</th><th>Status</th><th style="text-align:right">Actions</th></tr></thead><tbody>${list.map(l=>`<tr>
+      <td><b style="color:var(--ink)">${esc(l.title)}</b><div class="muted" style="font-size:12px">${esc((l.locations&&l.locations.name)||l.area_label||(STATE.markets.find(m=>m.id===l.market_id)||{}).name||'')}</div></td>
+      <td>${esc(nm(l))}</td><td style="white-space:nowrap">${l.rent_amount_cents>0?money(l.rent_amount_cents,l.rent_currency):'Not set'}</td>
+      <td><span class="pill ${l.status==='live'?'pill-active':'pill-deactivated'}">${esc(stName(l.status))}</span></td>
+      <td><div class="acell"><button class="btn-sm btn-ghost" onclick="openListing('${l.id}')">Edit</button>${l.status==='live'||ready(l)?`<button class="btn-sm btn-ghost" onclick="${l.is_demo&&l.status!=='live'?`demoLive('${l.id}')`:`toggleLive('${l.id}','${esc(l.status)}')`}">${l.status==='live'?'Pause':'Publish'}</button>`:''}<button class="btn-sm btn-danger" onclick="delListing('${l.id}')">Delete</button></div></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">No homes match this filter.</div>'}</div>`;
+}
+async function demoLive(id){const {error}=await db.from('listings').update({status:'live'}).eq('id',id);if(error)return tell('Could not update',error.message);renderTab();}
+async function agentAct(id,act){
+  const a=STATE.adm.agents.find(x=>x.id===id);if(!a)return;const n=a.full_name||a.email;
+  const M={deactivated:['Deactivate '+n+'?','They cannot use the portal until you activate them again. Their live homes are paused.','Deactivate'],blocked:['Block '+n+'?','They are locked out of the portal and their live homes are paused.','Block'],delete:['Delete '+n+'?','They lose access, leave your partner list, and their live homes are paused. Their records are kept, so you can restore them from Deleted partners.','Delete partner']}[act];
+  if(M&&!await ask(M[0],M[1],[['Cancel',null,'btn-primary'],[M[2],true,'btn-danger']]))return;
+  const patch=act==='delete'?{status:'blocked',deleted_at:new Date().toISOString()}:act==='restore'?{status:'active',deleted_at:null}:{status:act};
   const {data,error}=await db.from('agents').update(patch).eq('id',id).select('id');
-  if(error)return error.message;
-  if(!data||!data.length)return 'no permission. Sign in with the super admin account.';
-  if(patch.status!=='active'){const r=await db.from('listings').update({status:'paused'}).eq('agent_id',id).eq('status','live');if(r.error)return 'partner updated, but their listings are still live: '+r.error.message;}
-  return null;
-}
-async function setAgentStatus(id,status){
-  if(status!=='active'&&!confirm('This locks the partner out of the portal and pauses their live listings. Continue?'))return;
-  const e=await updateAgent(id,{status});
-  if(e)alert('Could not finish: '+e);renderTab();
-}
-async function delAgent(id,name){
-  if(!confirm('Remove partner "'+name+'"? They lose access, leave this list, and their live listings are paused.'))return;
-  const e=await updateAgent(id,{status:'blocked',deleted_at:new Date().toISOString()});
-  if(e)alert('Could not finish: '+e);renderTab();
+  if(error||!data||!data.length)return tell('That did not work',error?error.message:'Please sign in with the super admin account and try again.');
+  if(patch.status!=='active'){const q=await db.from('listings').update({status:'paused'}).eq('agent_id',id).eq('status','live');if(q.error)await tell('Partner updated, but check their homes','Their homes could not be paused: '+q.error.message);}
+  toast({deactivated:'Partner deactivated',blocked:'Partner blocked',delete:'Partner deleted',active:'Partner activated. Publish their paused homes when ready.',restore:'Partner restored. Publish their paused homes when ready.'}[act]);renderTab();
 }
 
 /* ---------- modal helpers ---------- */
@@ -866,7 +950,7 @@ function openModal(title){document.getElementById('mTitle').textContent=title;do
 function closeModal(){document.getElementById('scrim').classList.remove('on');document.getElementById('modal').classList.remove('on');STATE.editing=null;}
 
 /* expose */
-Object.assign(window,{renderAuth,doAuth,signOut,setTab,openListing,onMarket,onCounty,onPhotos,rmPhoto,onVideos,rmVideo,saveListing,toggleLive,delListing,renderEarnings,onLogo,saveProfile,setAgentStatus,delAgent,closeModal,renderMfa,startEnroll2FA,verify2FA,disable2FA,submitMfaGate,renderLoc});
+Object.assign(window,{renderAuth,doAuth,signOut,setTab,openListing,onMarket,onCounty,onPhotos,rmPhoto,onVideos,rmVideo,saveListing,toggleLive,delListing,filterMine,tryClose,hideGuide,renderEarnings,onLogo,saveProfile,agentAct,admBy,admFilter,demoLive,closeModal,renderMfa,startEnroll2FA,verify2FA,disable2FA,submitMfaGate,renderLoc});
 
 db.auth.onAuthStateChange((e)=>{if(e==='SIGNED_OUT')renderAuth('login');});
 boot();
