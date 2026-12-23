@@ -685,7 +685,7 @@ function renderCountryList(){
 }
 
 const okUrl=u=>typeof u==='string'&&u.startsWith(SUPABASE_URL+'/storage/v1/object/public/');
-function vids(l){return (Array.isArray(l.videos)?l.videos:[]).filter(v=>v&&okUrl(v.url)).slice(0,5).map(v=>({url:v.url,poster:okUrl(v.poster)?v.poster:''}));}
+function vids(l){return (Array.isArray(l.videos)?l.videos:[]).filter(v=>v&&okUrl(v.url)).slice(0,1).map(v=>({url:v.url,poster:okUrl(v.poster)?v.poster:''}));}
 function renderHow(){
   updatePill();
   app.innerHTML=`<div class="wrap" style="padding:24px 18px 50px;max-width:820px">

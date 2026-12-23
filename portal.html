@@ -163,7 +163,7 @@ function currencyList(cur){return [...new Set(['USD',cur,...STATE.markets.map(m=
 
 const app=document.getElementById('app');
 const STATE={session:null,agent:null,markets:[],counties:{},areas:{},cities:{},editing:null,tab:'listings',mfaFactorId:null};
-const MAX_PHOTOS=15,MAX_VIDEOS=5,MAX_VIDEO_SECS=90,VIDEO_LIMIT=45*1024*1024;
+const MAX_PHOTOS=15,MAX_VIDEOS=1,MAX_VIDEO_SECS=90,VIDEO_LIMIT=45*1024*1024;
 
 function esc(s){return (s==null?'':String(s)).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 function usd(c){return 'US$'+(((c||0)/100).toFixed(2));}
@@ -391,9 +391,9 @@ async function openListing(id){
     <label class="lbl" style="margin-top:16px">Photos <span class="muted" style="font-weight:400">· up to ${MAX_PHOTOS} · resized &amp; watermarked “Rent Space Africa” automatically</span></label>
     <div class="photos" id="photoStrip"></div>
     <label class="uploader" id="photoUp">＋ Add photos<input type="file" accept="image/*" multiple style="display:none" id="photoInput" onchange="onPhotos(event)"></label>
-    <label class="lbl" style="margin-top:16px">Videos <span class="muted" style="font-weight:400">· up to ${MAX_VIDEOS} · ${MAX_VIDEO_SECS} seconds each · made smaller &amp; watermarked automatically</span></label>
+    <label class="lbl" style="margin-top:16px">Video <span class="muted" style="font-weight:400">· 1 per home · up to ${MAX_VIDEO_SECS} seconds · made smaller &amp; watermarked automatically</span></label>
     <div class="photos" id="videoStrip"></div>
-    <label class="uploader" id="videoUp">＋ Add videos<input type="file" accept="video/*" multiple style="display:none" id="videoInput" onchange="onVideos(event)"></label>
+    <label class="uploader" id="videoUp">＋ Add a video<input type="file" accept="video/*" style="display:none" id="videoInput" onchange="onVideos(event)"></label>
     <div id="videoNote"></div>
     <div id="editNote"></div>`;
   await renderLoc();
@@ -569,7 +569,7 @@ async function onVideos(ev){
   const ed=STATE.editing,note=document.getElementById('videoNote'),save=document.getElementById('saveBtn'),up=document.getElementById('videoInput');
   const msgs=[],err=m=>{msgs.push(m);};
   const room=MAX_VIDEOS-ed.videos.length;
-  if(files.length>room){err(`You can add up to ${MAX_VIDEOS} videos per home, so some were skipped.`);files=files.slice(0,Math.max(0,room));}
+  if(files.length>room){err('Each home can have 1 video. Remove the current one to add a different one.');files=files.slice(0,Math.max(0,room));}
   let ac=null;try{ac=new (window.AudioContext||window.webkitAudioContext)();ac.resume();}catch(e){}
   if(save)save.disabled=true;up.disabled=true;
   for(let n=0;n<files.length&&STATE.editing===ed;n++){
