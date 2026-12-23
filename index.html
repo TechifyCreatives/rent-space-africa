@@ -543,7 +543,7 @@ function floatFilter(){
   doFilter();document.getElementById('results').scrollIntoView({behavior:'smooth'});
 }
 /* announcement bar */
-const ANNOUNCE=['Agent, caretaker or landlord? List your vacant home free.','Your vacant house is missing here. Add it in minutes.','Earn 10% of the unlock fee each time a renter unlocks your contact.'];
+const ANNOUNCE=['Agent, caretaker or landlord? List your vacant home free.','Your vacant house is missing here. Add it in minutes.','Earn 25% of the unlock fee each time a renter unlocks your contact.'];
 function startAnnounce(){
   try{if(Date.now()-Number(localStorage.getItem('rsa_announce')||0)<7*864e5)return;}catch(e){}
   const m=document.getElementById('announceMsg');let i=0;
@@ -557,7 +557,7 @@ function goHome(){location.hash='#/'+STATE.country.toLowerCase();window.scrollTo
 const FAQ=[['Is it free to look for a home?','Yes. Browsing every home, photo and move-in cost is free. You pay only when you want the contact of the person who listed it.'],
 ['What does the US$2 unlock give me?','The phone and WhatsApp of the person who listed the home, plus directions to the building. The unlock lasts 30 days. It is not rent, a deposit or a booking.'],
 ['Who can list a home?','Agents, landlords, caretakers, property managers, developers and hostel or BnB owners. Listing is free.'],
-['How do partners earn?','A partner earns 10% of the unlock fee each time a renter unlocks a contact on one of their listings.'],
+['How do partners earn?','A partner earns 25% of the unlock fee each time a renter unlocks a contact on one of their listings. We pay by mobile money or bank, whichever suits their country.'],
 ['Which countries are covered?','You can choose any of the 54 African countries. Kenya is open now, and other countries open as partners add homes.'],
 ['How do I stay safe when renting?','Visit the home and confirm who you are dealing with before you pay any rent or deposit. Never send a deposit for a home you have not seen.']];
 function faqHTML(){return `<section class="faq"><div class="eyebrow">Good to know</div><h2>Questions people ask</h2>${FAQ.map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('')}</section>`;}
