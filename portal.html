@@ -19,6 +19,7 @@
     --r:14px;--r-lg:20px;--sans:'Figtree',system-ui,sans-serif;--serif:'Fraunces',Georgia,serif;
   }
   *{box-sizing:border-box;margin:0;padding:0}
+  html,body{overscroll-behavior-x:none}
   body{font-family:var(--sans);background:var(--bg);color:var(--body);line-height:1.5;-webkit-font-smoothing:antialiased}
   h1,h2,h3,h4{font-family:var(--serif);color:var(--ink);font-weight:600;line-height:1.14;letter-spacing:-.01em}
   a{color:inherit;text-decoration:none}button{font-family:inherit;cursor:pointer;border:none;background:none}
@@ -154,6 +155,14 @@
   .paybar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px;padding-top:14px;border-top:1px solid var(--border)}.paybar b{font-size:18px;color:var(--ink);margin-right:auto}
   .tbl input[type=checkbox]{width:20px;height:20px;accent-color:#004347}.why{color:#9a5e07;font-size:12.5px;font-weight:600}
   .top-right button,.top-site{white-space:nowrap}@media(max-width:560px){.top-site{display:none}}
+  .modal,.mbody,.dlgw,.dlg{overscroll-behavior:contain}
+  @keyframes hold{50%{box-shadow:0 0 0 6px rgba(96,216,0,.55)}}.hold{animation:hold .45s}
+  .fnd{position:relative}.fnd input{padding-right:38px;text-overflow:ellipsis}.fnd:after{content:"";position:absolute;right:15px;top:50%;width:8px;height:8px;margin-top:-7px;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(45deg);pointer-events:none}
+  .fnd ul{position:absolute;left:0;right:0;top:calc(100% + 5px);z-index:20;max-height:236px;overflow:auto;overscroll-behavior:contain;background:#fff;border:1px solid var(--border-strong);border-radius:12px;box-shadow:var(--shadow-lg);padding:5px;margin:0;list-style:none;display:none}
+  .fnd.open ul{display:block}.fnd li{padding:10px 12px;border-radius:8px;font-size:14.5px;color:var(--ink);cursor:pointer}.fnd li.at{background:var(--teal-50)}.fnd li[aria-selected=true]{font-weight:700}.fnd li.no{color:var(--muted);cursor:default}
+  .wk td:nth-child(n+2),.wk th:nth-child(n+2){text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.wk td:first-child{color:var(--ink);font-weight:600}.up{color:var(--green);font-weight:700}.dn{color:var(--red);font-weight:700}
+  .todo{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid var(--border);font-size:14.5px}.todo:last-child{border:none}.todo span{flex:1;min-width:200px}
+  .total{margin-top:12px;padding:11px 14px;border-radius:11px;background:var(--teal-50);color:var(--teal-800);font-size:14px}
   .loading{padding:50px 0;text-align:center;color:var(--muted)}
   .logo-up{display:flex;align-items:center;gap:14px;margin-top:8px}
   .logo-prev{width:64px;height:64px;border-radius:12px;border:1px solid var(--border);background:var(--teal-50) center/cover no-repeat;display:grid;place-items:center;color:var(--teal-700);font-weight:700}
@@ -170,7 +179,7 @@
 
 <main id="app"><div class="loading">Loading…</div></main>
 
-<div class="scrim" id="scrim" onclick="tryClose()"></div>
+<div class="scrim" id="scrim" onclick="holdForm(document.getElementById('modal'))"></div>
 <div class="modal" id="modal">
   <div class="mhead"><h3 id="mTitle">Listing</h3><button class="btn-sm btn-ghost" onclick="tryClose()">Close form</button></div>
   <div class="mbody" id="mBody"></div>
@@ -267,6 +276,7 @@ async function boot(){
     return;
   }
   await loadMarkets();
+  if(agent&&agent.role==='admin'&&!STATE.seen)STATE.tab='week';STATE.seen=1;
   renderDash();
 }
 async function loadMarkets(){
@@ -302,6 +312,7 @@ function renderDash(){
     <div class="avatar" title="${esc(a.full_name||a.email)}">${a.logo_url?`<img src="${esc(a.logo_url)}">`:initials(a.full_name||a.email)}</div>
     <button class="btn-sm btn-ghost" onclick="signOut()">Sign out</button>`;
   const tabs=[['listings','My listings'],['earnings','Earnings'],['profile','Profile']];
+  if(isAdmin)tabs.unshift(['week','Overview']);
   if(isAdmin)tabs.push(['payouts','Payouts'],['admin','Super admin']);
   app.innerHTML=`<div class="dash"><div class="wrap">
     <div class="dhead"><div><div class="eyebrow">Partner portal</div><h1>Hi, ${esc((a.full_name||'there').split(' ')[0])}</h1></div>
@@ -319,18 +330,51 @@ async function renderTab(){
   if(STATE.tab==='listings')return renderListings(body);
   if(STATE.tab==='earnings')return renderEarnings(body);
   if(STATE.tab==='profile')return renderProfile(body);
+  if(STATE.tab==='week')return renderWeek(body);
   if(STATE.tab==='payouts')return renderPayouts(body);
   if(STATE.tab==='admin')return renderAdmin(body);
 }
 
+/* ---------- forms that cannot be lost by accident ---------- */
+function holdForm(el){el.classList.remove('hold');void el.offsetWidth;el.classList.add('hold');}
+/* a trackpad swipe or the Back button asks first instead of leaving the page */
+function guardBack(){if(!(history.state&&history.state.form))history.pushState({form:1},'');}
+addEventListener('popstate',()=>{const d=[...document.querySelectorAll('.dlgw')].pop(),m=document.getElementById('modal').classList.contains('on');if(!d&&!m)return;history.pushState({form:1},'');if(d)d.leave?d.leave():holdForm(d.firstChild);else tryClose();});
+/* ---------- type to find, on top of a normal select ---------- */
+const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),ALSO={CI:'ivory coast',CD:'drc congo kinshasa zaire',CG:'congo brazzaville',SZ:'swaziland',CV:'cabo verde',TZ:'tz',ZA:'sa rsa',KE:'ke',UG:'ug'};
+function findable(id,hint){
+  const s=document.getElementById(id);if(!s||s.fi)return;
+  const box=document.createElement('div'),i=document.createElement('input'),ul=document.createElement('ul');let at=0,hits=[];
+  box.className='fnd';i.className='inp fi';i.id=id+'Find';ul.id=id+'List';i.autocomplete='off';i.spellcheck=false;
+  const lab=s.previousElementSibling;if(lab&&lab.tagName==='LABEL')lab.htmlFor=i.id;
+  for(const [k,v] of [['role','combobox'],['aria-expanded','false'],['aria-controls',ul.id],['aria-autocomplete','list']])i.setAttribute(k,v);ul.setAttribute('role','listbox');
+  s.after(box);box.append(i,ul);s.style.display='none';s.fi=i;
+  const cur=()=>s.options[s.selectedIndex],sync=()=>{const o=cur();i.value=o&&o.value?o.text:'';i.placeholder=hint;i.disabled=![...s.options].some(o=>o.value);if(i.disabled)i.placeholder=o?o.text:'';};
+  const D=Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value');Object.defineProperty(s,'value',{get(){return D.get.call(s);},set(v){D.set.call(s,v);sync();}});new MutationObserver(sync).observe(s,{childList:true});
+  const shut=()=>{box.classList.remove('open');i.setAttribute('aria-expanded','false');i.removeAttribute('aria-activedescendant');};
+  const draw=()=>{const li=ul.children;for(let k=0;k<li.length;k++)li[k].classList.toggle('at',k===at);const a=li[at];if(a&&hits.length){i.setAttribute('aria-activedescendant',a.id);if(a.offsetTop<ul.scrollTop)ul.scrollTop=a.offsetTop-5;else if(a.offsetTop+a.offsetHeight>ul.scrollTop+ul.clientHeight)ul.scrollTop=a.offsetTop+a.offsetHeight-ul.clientHeight+5;}};
+  const open=q=>{q=plain(q).trim();const all=[...s.options].filter(o=>o.value),name=o=>plain(o.text+' '+(o.dataset.k||''));
+    hits=!q?all:[...all.filter(o=>name(o).startsWith(q)),...all.filter(o=>!name(o).startsWith(q)&&name(o).includes(q))];
+    ul.innerHTML=hits.length?hits.map((o,k)=>`<li role="option" id="${id}O${k}" data-n="${k}" aria-selected="${o===cur()}">${esc(o.text)}</li>`).join(''):'<li class="no">Nothing matches. Check the spelling.</li>';
+    at=q?0:Math.max(0,hits.indexOf(cur()));box.classList.add('open');i.setAttribute('aria-expanded','true');draw();};
+  const pick=k=>{const o=hits[k];if(!o)return;shut();if(s.value!==o.value){s.value=o.value;i.classList.remove('bad');s.dispatchEvent(new Event('change',{bubbles:true}));}else sync();};
+  i.onfocus=()=>{i.select();};i.onclick=()=>{if(!box.classList.contains('open')){i.select();open('');}};i.oninput=()=>open(i.value);i.onblur=()=>{shut();sync();};
+  i.onkeydown=e=>{const o=box.classList.contains('open');
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(!o)return open('');at=(at+(e.key==='ArrowDown'?1:-1)+hits.length)%(hits.length||1);draw();}
+    else if(e.key==='Enter'){e.preventDefault();if(o)pick(at);else open('');}
+    else if(e.key==='Escape'&&o){e.stopPropagation();shut();sync();i.select();}};
+  ul.onmousedown=e=>e.preventDefault();ul.onclick=e=>{const l=e.target.closest('li');if(l&&l.dataset.n)pick(+l.dataset.n);};
+  sync();
+}
+const shown=x=>x.fi||x;
 /* ---------- small dialogs ---------- */
 function ask(title,text,actions){return new Promise(res=>{
   const w=document.createElement('div');w.className='dlgw';const last=document.activeElement;
   w.innerHTML=`<div class="dlg" role="alertdialog" aria-modal="true" aria-label="${esc(title)}"><h3>${esc(title)}</h3><p>${esc(text)}</p><div class="acts">${actions.map((a,i)=>`<button class="btn ${a[2]||'btn-ghost'}" data-i="${i}">${esc(a[0])}</button>`).join('')}</div></div>`;
   const end=v=>{w.remove();document.removeEventListener('keydown',key,true);if(last&&last.focus)last.focus();res(v);};
-  const key=e=>{if(e.key==='Escape'){e.stopPropagation();end(null);}};
+  const key=e=>{if(e.key==='Escape'&&w===[...document.querySelectorAll('.dlgw')].pop()){e.stopPropagation();e.stopImmediatePropagation();end(null);}};
   document.addEventListener('keydown',key,true);
-  w.onclick=e=>{if(e.target===w)return end(null);const b=e.target.closest('button');if(b)end(actions[b.dataset.i][1]);};
+  w.onclick=e=>{if(e.target===w)return holdForm(w.firstChild);const b=e.target.closest('button');if(b)end(actions[b.dataset.i][1]);};
   document.body.appendChild(w);w.querySelector('button').focus();
 });}
 const tell=(t,m)=>ask(t,m,[['OK',true,'btn-primary']]);
@@ -442,6 +486,7 @@ async function openListing(id){
       <div><label class="lbl">Deposit</label><input class="inp" id="fDep" inputmode="numeric" value="${l.deposit_cents?Math.round(l.deposit_cents/100):''}" placeholder="refundable deposit"></div>
       <div><label class="lbl">Advance (months)</label><input class="inp" id="fAdv" inputmode="numeric" value="${l.advance_months||1}"></div>
     </div>
+    <div class="total" id="moveIn"></div>
     <div class="grid2">
       <div><label class="lbl">Approx. size (m²) <span class="muted">optional</span></label><input class="inp" id="fSqm" inputmode="numeric" value="${l.area_sqm||''}"></div>
       <div><label class="lbl">Available from <span class="muted">optional</span></label><input class="inp" id="fAvail" type="date" value="${l.available_from?String(l.available_from).slice(0,10):''}"></div>
@@ -465,9 +510,10 @@ async function openListing(id){
   if(STATE.editing!==ed)return;
   const st=ed.status,B=(m,t,c)=>`<button class="btn ${c} btn-sm" data-save="${m}" onclick="saveListing('${m}')">${t}</button>`;
   document.getElementById('mFoot').innerHTML=st==='live'?B('live','Save changes','btn-primary'):st==='draft'?B('draft','Save draft','btn-ghost')+B('live','Publish home','btn-primary'):B(st,'Save changes','btn-ghost')+B('live','Save and publish','btn-primary');
-  ed.snap=formState();
+  findable('fCur','Type a currency');moveIn();document.getElementById('mBody').oninput=moveIn;
+  ed.snap=formState();offerRestore(ed);
 }
-function formState(){const e=STATE.editing;return JSON.stringify([[...document.querySelectorAll('#mBody .inp')].map(x=>x.value),e&&e.photos,e&&e.videos]);}
+function formState(){const e=STATE.editing;return JSON.stringify([[...document.querySelectorAll('#mBody .inp:not(.fi)')].map(x=>x.value),e&&e.photos,e&&e.videos]);}
 const isDirty=()=>!!(STATE.editing&&STATE.editing.snap&&(STATE.editing.busy||STATE.editing.snap!==formState()));
 function setBusy(ed,d){ed.busy+=d;if(STATE.editing===ed)document.querySelectorAll('[data-save]').forEach(b=>b.disabled=ed.busy>0);}
 function hideGuide(){const g=document.querySelector('.guide');if(g){g.open=false;document.getElementById('mBody').scrollTop=0;}}
@@ -481,13 +527,13 @@ async function tryClose(){
   const c=await ask('Close this listing?',ed.status==='draft'?'You have work that is not saved yet.':'Your latest changes are not saved yet.',acts);
   if(c==='draft')saveListing('draft');else if(c==='drop')discard(ed);
 }
-function discard(ed){const keep=new Set(ed.old);const gone=filesOf(ed).filter(u=>!keep.has(u));closeModal();dropFiles(gone);}
+function discard(ed){if(!ed.id)forget();const keep=new Set(ed.old);const gone=filesOf(ed).filter(u=>!keep.has(u));closeModal();dropFiles(gone);}
 addEventListener('beforeunload',e=>{if(isDirty()){e.preventDefault();e.returnValue='';}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('modal').classList.contains('on'))tryClose();});
 async function renderLoc(){
   const wrap=document.getElementById('locWrap');if(!wrap)return;
   const mid=STATE.editing.market_id;
-  const countrySel=`<div><label class="lbl">Country</label><select class="inp" id="fMarket" onchange="onMarket()">${STATE.markets.map(m=>`<option value="${m.id}" ${m.id===mid?'selected':''}>${esc(m.name)}${(m.status!=='live'&&m.status!=='pilot')?' · opening soon':''}</option>`).join('')}</select></div>`;
+  const countrySel=`<div><label class="lbl">Country</label><select class="inp" id="fMarket" onchange="onMarket()">${STATE.markets.map(m=>`<option value="${m.id}" data-k="${ALSO[m.code.toUpperCase()]||''}" ${m.id===mid?'selected':''}>${esc(m.name)}${(m.status!=='live'&&m.status!=='pilot')?' · opening soon':''}</option>`).join('')}</select></div>`;
   const counties=await loadCounties(mid);
   if(counties.length){
     // Kenya-style county -> area
@@ -501,6 +547,20 @@ async function renderLoc(){
     wrap.innerHTML=countrySel
       +`<div style="grid-column:span 2"><label class="lbl">City</label><select class="inp" id="fArea">${cities.length?`<option value="">Select city</option>`+cities.map(c=>`<option value="${c.id}" ${c.id===STATE.editing.area_id?'selected':''}>${esc(c.name)}</option>`).join(''):`<option value="">No cities listed for this country yet</option>`}</select></div>`;
   }
+  findable('fMarket','Type a country');findable('fCounty','Type a county');findable('fArea',counties.length?'Type an area':'Type a city');
+}
+function moveIn(){const t=document.getElementById('moveIn');if(!t)return;const v=num('fRent')*(Math.max(0,Math.round(num('fAdv')))||1)+num('fDep');t.innerHTML=v?`Renters will see a move in total of <b>${esc(money(v*100,document.getElementById('fCur').value))}</b>`:'Enter the rent to see the total a renter pays to move in.';}
+/* unsaved new listings are kept on this device, so a closed laptop loses nothing */
+const keepKey=()=>'rsa_new_'+STATE.agent.id,IDS=['fTitle','fType','fBeds','fBaths','fRent','fCur','fBill','fDep','fAdv','fFurn','fSqm','fAvail','fDesc','fPhone','fWa','fDir'];
+function forget(){try{localStorage.removeItem(keepKey());}catch(e){}}
+setInterval(()=>{const e=STATE.editing;if(!e||e.id||!e.snap||!isDirty())return;try{localStorage.setItem(keepKey(),JSON.stringify({t:Date.now(),v:IDS.map(x=>document.getElementById(x).value),m:document.getElementById('fMarket').value,c:e.county_id,a:document.getElementById('fArea').value,p:e.photos,d:e.videos}));}catch(x){}},2000);
+async function offerRestore(ed){
+  if(ed.id)return;let k;try{k=JSON.parse(localStorage.getItem(keepKey())||'null');}catch(e){}if(!k||Date.now()-k.t>6048e5)return;
+  if(!await ask('Continue where you left off?','We kept a listing you started'+(k.v[0]?', "'+k.v[0]+'",':'')+' but did not save.',[['Continue it',true,'btn-primary'],['Start fresh',null]]))return forget();
+  if(STATE.editing!==ed)return;const g=x=>document.getElementById(x);
+  if([...g('fMarket').options].some(o=>o.value===k.m)&&k.m!==g('fMarket').value){g('fMarket').value=k.m;await onMarket();}
+  if(k.c&&g('fCounty')){g('fCounty').value=k.c;await onCounty();}g('fArea').value=k.a||'';
+  IDS.forEach((x,n)=>{g(x).value=k.v[n];});ed.photos=k.p||[];ed.videos=k.d||[];renderPhotoStrip();renderVideoStrip();moveIn();
 }
 async function onMarket(){
   STATE.editing.market_id=document.getElementById('fMarket').value;
@@ -702,7 +762,7 @@ async function saveListing(mode){
   if(mode==='live'){
     const miss=[[!val('fTitle'),'fTitle','Add a title.'],[!areaId&&!ed.demo,'fArea','Choose the area or city.'],[rent<=0,'fRent','Enter the rent.'],[!phone&&!wa&&!ed.demo,'fPhone','Add a phone or WhatsApp number.']].filter(m=>m[0]);
     if(miss.length){
-      hideGuide();miss.forEach(m=>$(m[1]).classList.add('bad'));$(miss[0][1]).scrollIntoView({block:'center'});$(miss[0][1]).focus({preventScroll:true});
+      hideGuide();miss.forEach(m=>shown($(m[1])).classList.add('bad'));const first=shown($(miss[0][1]));first.scrollIntoView({block:'center'});first.focus({preventScroll:true});
       note.innerHTML=`<div class="note note-err">Before this home can go live: ${miss.map(m=>m[2]).join(' ')}${ed.status==='draft'?' Or save it as a draft and finish later.':''}</div>`;return;
     }
   }
@@ -732,7 +792,7 @@ async function saveListing(mode){
     /* only goes live once everything else is stored */
     if(mode==='live'){const g=await db.from('listings').update({status:'live',last_confirmed_at:new Date().toISOString()}).eq('id',ed.id);if(g.error)throw g.error;}
     const keep=new Set(filesOf(ed));dropFiles(ed.old.filter(u=>!keep.has(u)));
-    const was=ed.status;setBusy(ed,-1);closeModal();toast(mode==='draft'?'Draft saved. Find it under Drafts.':mode==='live'&&was!=='live'?'Your home is live':'Changes saved');
+    forget();const was=ed.status;setBusy(ed,-1);closeModal();toast(mode==='draft'?'Draft saved. Find it under Drafts.':mode==='live'&&was!=='live'?'Your home is live':'Changes saved');
     if(STATE.lf&&STATE.lf!=='all'&&STATE.lf!==mode)STATE.lf='all';
     renderTab();if(mode==='live'&&was!=='live')askPayout();
   }catch(e){setBusy(ed,-1);if(btn)btn.textContent=txt;note.innerHTML=`<div class="note note-err">Could not save: ${esc(e.message||e)}</div>`;}
@@ -761,11 +821,14 @@ async function openBell(){
 function sheet(title,html,acts,ok){return new Promise(res=>{
   const w=document.createElement('div');w.className='dlgw';
   w.innerHTML=`<form class="dlg" role="dialog" aria-modal="true" aria-label="${esc(title)}" style="max-height:92vh;overflow:auto;width:min(480px,100%)"><h3>${esc(title)}</h3>${html}<div class="sherr" aria-live="polite"></div><div class="acts">${acts.map((a,i)=>`<button type="${a[1]==='ok'?'submit':'button'}" class="btn ${a[2]||'btn-ghost'}" data-i="${i}">${esc(a[0])}</button>`).join('')}</div></form>`;
-  const end=v=>{w.remove();document.removeEventListener('keydown',key,true);res(v);},key=e=>{if(e.key==='Escape'){e.stopPropagation();end(null);}};
-  document.addEventListener('keydown',key,true);
-  w.querySelectorAll('button[type=button]').forEach(b=>b.onclick=()=>end(null));
+  const end=v=>{w.remove();document.removeEventListener('keydown',key,true);res(v);},vals=()=>[...w.querySelectorAll('input:not(.fi),select')].map(x=>x.value).join('|'),
+    leave=async()=>{if(w.querySelector('[type=submit]:disabled'))return;if(vals()!==was&&!await ask('Leave without saving?','What you typed here will be lost.',[['Keep filling it in',null,'btn-primary'],['Leave',true,'btn-danger']]))return;end(null);},
+    key=e=>{if(e.key==='Escape'&&w===[...document.querySelectorAll('.dlgw')].pop()&&!w.querySelector('.fnd.open')){e.stopPropagation();leave();}};let was='';
+  document.addEventListener('keydown',key,true);w.leave=leave;
+  w.onclick=e=>{if(e.target===w){if(w.querySelector('input,select'))holdForm(w.firstChild);else end(null);}};
+  w.querySelectorAll('button[type=button]').forEach(b=>b.onclick=leave);
   w.firstChild.onsubmit=async e=>{e.preventDefault();const b=w.querySelector('[type=submit]');if(!b||b.disabled)return;const t=b.textContent;b.disabled=true;b.textContent='Saving…';let m;try{m=await ok(w);}catch(x){m=x.message||String(x);}if(m){b.disabled=false;b.textContent=t;w.querySelector('.sherr').innerHTML=`<div class="note note-err">${esc(m)}</div>`;}else end(true);};
-  document.body.appendChild(w);const f=w.querySelector('input,select,button');if(f)f.focus();
+  document.body.appendChild(w);guardBack();const f=w.querySelector('input,select,button');if(f)f.focus();setTimeout(()=>{was=vals();},0);
 });}
 /* ---------- where we pay a partner ---------- */
 const mk=c=>STATE.markets.find(m=>m.code.toUpperCase()===c),cname=c=>(mk(c)||{}).name||c;
@@ -775,12 +838,12 @@ async function editAccount(){
   const o=r.data,a=o||{country:cc,currency:(mk(cc)||{}).currency_local||'USD',account_name:STATE.agent.full_name||''};
   const f=(id,l,v,x)=>`<label class="lbl" for="${id}">${l}</label><input class="inp" id="${id}" value="${esc(v||'')}" ${x||''}>`;
   const done=sheet(o?'Change bank details':'Your bank details',`
-    <label class="lbl" for="yCc">Country of the account</label><select class="inp" id="yCc" onchange="accCountry()">${STATE.markets.map(m=>m.code.toUpperCase()).map(c=>`<option value="${c}" ${c===a.country?'selected':''}>${esc(cname(c))}</option>`).join('')}</select>
+    <label class="lbl" for="yCc">Country of the account</label><select class="inp" id="yCc" onchange="accCountry()">${STATE.markets.map(m=>m.code.toUpperCase()).map(c=>`<option value="${c}" data-k="${ALSO[c]||''}" ${c===a.country?'selected':''}>${esc(cname(c))}</option>`).join('')}</select>
     ${f('yProv','Bank name',a.provider,'autocomplete="off"')}
     ${f('yName','Name on the account',a.account_name,'autocomplete="name"')}
     ${f('yNo','Account number or IBAN',a.account_no,'autocomplete="off"')}
     ${f('yNo2','Type the number again',o?a.account_no:'','autocomplete="off" onpaste="return false"')}
-    ${f('yBranch','Branch <span class="muted">optional</span>',a.branch)}${f('ySwift','SWIFT code <span class="muted" id="ySwL"></span>',a.swift)}
+    ${f('yBranch','Branch',a.branch)}<div id="ySwBox">${f('ySwift','SWIFT code',a.swift)}</div>
     <label class="lbl" for="yCur">Currency of the account</label><select class="inp" id="yCur">${currencyList(a.currency).map(c=>`<option ${c===a.currency?'selected':''}>${c}</option>`).join('')}</select>
     <span class="hint" style="margin-top:10px">Only you and the Rent Space Africa admin can see this. Never share a PIN or password. We will never ask for one.</span>`,
     [['Save bank details','ok','btn-primary'],['Not now',null]],async()=>{
@@ -794,9 +857,9 @@ async function editAccount(){
       const {data,error}=o?await db.from('payout_accounts').update(rec).eq('agent_id',STATE.agent.id).select('agent_id'):await db.from('payout_accounts').insert({...rec,agent_id:STATE.agent.id}).select('agent_id');
       if(error)return error.message;if(!data||!data.length)return 'Your account is not allowed to change this.';
     });
-  accKind();if(await done){toast('Bank details saved');loadBell();if(STATE.tab==='earnings')renderTab();}
+  accKind();findable('yCc','Type a country');findable('yCur','Type a currency');document.getElementById('yCcFind').focus();if(await done){toast('Bank details saved');loadBell();if(STATE.tab==='earnings')renderTab();}
 }
-function accKind(){const c=document.getElementById('yCc').value;document.getElementById('ySwL').textContent=c==='KE'?'optional':'needed for '+cname(c);}
+function accKind(){const c=document.getElementById('yCc').value;document.getElementById('ySwBox').style.display=c==='KE'?'none':'';if(c==='KE')document.getElementById('ySwift').value='';}
 function accCountry(){const m=mk(document.getElementById('yCc').value);['yProv','yNo','yNo2','yBranch','ySwift'].forEach(x=>document.getElementById(x).value='');if(m&&m.currency_local)document.getElementById('yCur').value=m.currency_local;accKind();}
 async function askPayout(){if(STATE.hasAcc!==false||STATE.asked)return;STATE.asked=1;if(await ask('Where should we send your earnings?','Your home is live. Add your bank details now, so we can pay you when renters unlock your contact.',[['Add bank details',true,'btn-primary'],['Later',null]]))editAccount();}
 /* ---------- partner earnings ---------- */
@@ -818,6 +881,32 @@ async function renderEarnings(body){
     <div class="panel"><h3>Payments to you</h3>${P.data.length?`<div class="tscroll"><table class="tbl"><thead><tr><th>Date</th><th>Sent to</th><th>Reference</th><th style="text-align:right">Amount</th></tr></thead><tbody>${P.data.map(x=>`<tr><td style="white-space:nowrap">${day(x.paid_on)}</td><td>${esc(x.sent_to)}</td><td>${esc(x.reference)}${x.status==='reversed'?`<div class="why">Did not go through: ${esc(x.reverse_reason)}</div>`:''}</td><td style="text-align:right;font-weight:600">${x.status==='reversed'?'<s>'+usd(x.amount_usd_cents)+'</s>':usd(x.amount_usd_cents)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty" style="border:none;padding:18px 0">No payments yet.</div>'}</div>
     <div class="panel"><h3>What you earned</h3>${R.data.length?`<div class="tscroll"><table class="tbl"><thead><tr><th>Date</th><th>Home</th><th>Status</th><th style="text-align:right">Amount</th></tr></thead><tbody>${R.data.map(r=>`<tr><td style="white-space:nowrap">${day(r.created_at)}</td><td>${esc((r.listings&&r.listings.title)||'Deleted home')}</td><td>${r.kind==='refund'?'Refunded':new Date(r.available_at)>new Date()?'On hold until '+day(r.available_at):'Ready'}</td><td style="text-align:right;font-weight:600">${r.amount_usd_cents<0?'−':''}${usd(Math.abs(r.amount_usd_cents))}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty" style="border:none;padding:18px 0">No earnings yet. They start once online payments are switched on.</div>'}</div>`;
 }
+/* ---------- super admin overview: this week against last week ---------- */
+async function renderWeek(body){
+  if(STATE.agent.role!=='admin'){STATE.tab='listings';return renderDash();}
+  body.innerHTML='<div class="loading">Adding up your week…</div>';
+  const [G,L,U,E,P,A,B]=await Promise.all([db.from('agents').select('id,role,status,created_at,deleted_at'),db.from('listings').select('id,agent_id,status,created_at,photos,last_confirmed_at,market_id,is_demo').limit(5000),db.from('unlocks').select('agent_id,listing_id,amount_usd_cents,status,created_at').limit(10000),db.from('earnings').select('amount_usd_cents,created_at').limit(10000),db.from('payouts').select('amount_usd_cents,status,created_at'),db.from('payout_accounts').select('agent_id'),db.rpc('partner_balances')]);
+  const bad=[G,L,U,E,P,A,B].find(x=>x.error);if(bad){body.innerHTML=`<div class="empty">Could not load your overview: ${esc(bad.error.message)}</div>`;return;}
+  const W=6048e5,now=Date.now(),wk=(l,n)=>l.filter(x=>{const a=now-new Date(x.created_at);return a>=n*W&&a<(n+1)*W;}),sum=l=>l.reduce((t,x)=>t+x.amount_usd_cents,0);
+  const pt=G.data.filter(a=>a.role!=='admin'&&!a.deleted_at),hm=L.data.filter(l=>!l.is_demo),un=U.data.filter(u=>u.status==='paid'),po=P.data.filter(x=>x.status==='paid');
+  const net=n=>sum(wk(un,n))-sum(wk(E.data,n)),row=(t,a,b,m)=>({t,a,b,m});
+  const rows=[row('New partners',wk(pt,0).length,wk(pt,1).length),row('New homes',wk(hm,0).length,wk(hm,1).length),row('Unlocks paid by renters',wk(un,0).length,wk(un,1).length),row('Money in',sum(wk(un,0)),sum(wk(un,1)),1),row('Your share, before card fees',net(0),net(1),1),row('Paid to partners',sum(wk(po,0)),sum(wk(po,1)),1)];
+  const f=r=>v=>r.m?usd(v):String(v),diff=r=>{const d=r.a-r.b;return !d?'<span class="muted">Same</span>':`<span class="${d>0?'up':'dn'}">${d>0?'▲':'▼'} ${f(r)(Math.abs(d))}${r.b?` (${Math.round(Math.abs(d)/Math.abs(r.b)*100)}%)`:''}</span>`;};
+  const own=new Set(hm.map(l=>l.agent_id)),live=hm.filter(l=>l.status==='live'),lv=new Set(live.map(l=>l.agent_id)),ul=new Set(un.map(u=>u.agent_id).concat(un.map(u=>(hm.find(l=>l.id===u.listing_id)||{}).agent_id))),acc=new Set(A.data.map(a=>a.agent_id)),c=s=>pt.filter(a=>s.has(a.id)).length;
+  const steps=[['Signed up',pt.length],['Added a home',c(own)],['Has a live home',c(lv)],['Got an unlock',c(ul)]];let worst=0,w=-1;steps.forEach((s,n)=>{if(n){const lost=steps[n-1][1]-s[1];if(lost>worst){worst=lost;w=n;}}});
+  const fixes=['','Call them and offer to add the first home with them.','Help them finish and publish their drafts.','Improve photos, prices and descriptions, and bring in more renters.'];
+  const due=(B.data||[]).filter(b=>b.due_cents>0),old=live.filter(l=>now-new Date(l.last_confirmed_at||l.created_at)>12096e5),bare=live.filter(l=>!(l.photos||[]).length),dr=hm.filter(l=>l.status==='draft'),nob=due.filter(b=>!acc.has(b.agent_id)),n=(k,a)=>k+' '+a+(k===1?'':'s');
+  const todo=[due.length&&[`<b>${usd(due.reduce((t,b)=>t+b.due_cents,0))}</b> is owed to ${n(due.length,'partner')}`,'payouts','Open payouts'],nob.length&&[`${n(nob.length,'partner')} cannot be paid without bank details`,'payouts','Ask them'],dr.length&&[`${n(dr.length,'draft')} not published yet`,'admin','See homes'],bare.length&&[`${n(bare.length,'live home')} without photos`,'admin','See homes'],old.length&&[`${n(old.length,'live home')} not confirmed for 2 weeks`,'admin','See homes']].filter(Boolean);
+  const place={};live.forEach(l=>{const m=(STATE.markets.find(x=>x.id===l.market_id)||{}).name||'Other';place[m]=(place[m]||0)+1;});const where=Object.entries(place).sort((a,b)=>b[1]-a[1]);
+  const txt=v=>String(v);STATE.weekText=['Rent Space Africa, last 7 days to '+day(now),...rows.map(r=>`${r.t}: ${f(r)(r.a)} (week before: ${f(r)(r.b)})`),'Live homes now: '+live.length,'Owed to partners: '+usd(due.reduce((t,b)=>t+b.due_cents,0))].map(txt).join('\n');
+  body.innerHTML=`
+    <div class="panel"><div style="display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap"><h3 style="margin:0">Your last 7 days</h3><button class="btn-sm btn-ghost" onclick="copyWeek()">Copy summary</button></div>
+      <div class="tscroll" style="margin-top:10px"><table class="tbl wk"><thead><tr><th></th><th>This week</th><th>Week before</th><th>Change</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r.t}</td><td><b style="color:var(--ink);font-size:16px">${f(r)(r.a)}</b></td><td>${f(r)(r.b)}</td><td>${diff(r)}</td></tr>`).join('')}</tbody></table></div></div>
+    <div class="panel"><h3>What needs you</h3>${todo.length?todo.map(t=>`<div class="todo"><span>${t[0]}</span><button class="btn-sm btn-ghost" onclick="setTab('${t[1]}')">${t[2]}</button></div>`).join(''):'<p style="font-size:14.5px">Nothing is waiting for you.</p>'}</div>
+    <div class="panel"><h3>Where partners drop off</h3>${pt.length?`<div class="tscroll"><table class="tbl wk"><thead><tr><th>Step</th><th>Partners</th><th>Of all sign ups</th><th>Lost at this step</th></tr></thead><tbody>${steps.map((s,k)=>`<tr><td>${s[0]}</td><td>${s[1]}</td><td>${Math.round(s[1]/pt.length*100)}%</td><td>${k?(k===w?`<span class="dn">${Math.max(0,steps[k-1][1]-s[1])}, the biggest</span>`:Math.max(0,steps[k-1][1]-s[1])):''}</td></tr>`).join('')}</tbody></table></div>${w>0?`<div class="total"><b>Work on this first:</b> ${fixes[w]}</div>`:''}`:'<p style="font-size:14.5px">No partners have signed up yet. Your first job is to bring in 5 to 10 agents or caretakers you already know.</p>'}</div>
+    <div class="panel"><h3>Live homes by country</h3>${where.length?`<div class="tscroll"><table class="tbl wk"><tbody>${where.map(x=>`<tr><td>${esc(x[0])}</td><td>${x[1]}</td></tr>`).join('')}</tbody></table></div>`:'<p style="font-size:14.5px">No real homes are live yet. The sample homes are not counted here.</p>'}</div>`;
+}
+async function copyWeek(){try{await navigator.clipboard.writeText(STATE.weekText);toast('Copied. Paste it into WhatsApp or an email.');}catch(e){sheet('Your summary',`<textarea class="inp" style="min-height:220px" readonly>${esc(STATE.weekText)}</textarea>`,[['Close',null,'btn-primary']]);}}
 /* ---------- super admin payouts ---------- */
 async function fxRates(){if(STATE.fx)return STATE.fx;try{const j=await (await fetch('https://open.er-api.com/v6/latest/USD')).json();STATE.fx=j.rates||{};}catch(e){return {};}return STATE.fx;}
 async function renderPayouts(body){
@@ -1077,11 +1166,11 @@ async function agentAct(id,act){
 }
 
 /* ---------- modal helpers ---------- */
-function openModal(title){document.getElementById('mTitle').textContent=title;document.getElementById('scrim').classList.add('on');document.getElementById('modal').classList.add('on');}
+function openModal(title){document.getElementById('mTitle').textContent=title;document.getElementById('scrim').classList.add('on');document.getElementById('modal').classList.add('on');guardBack();}
 function closeModal(){document.getElementById('scrim').classList.remove('on');document.getElementById('modal').classList.remove('on');STATE.editing=null;}
 
 /* expose */
-Object.assign(window,{renderAuth,doAuth,signOut,setTab,openListing,onMarket,onCounty,onPhotos,rmPhoto,onVideos,rmVideo,saveListing,toggleLive,delListing,filterMine,tryClose,hideGuide,renderEarnings,onLogo,saveProfile,agentAct,openBell,editAccount,accKind,accCountry,paySum,payList,recordPay,undoPay,payRules,remindAll,admBy,admFilter,demoLive,closeModal,renderMfa,startEnroll2FA,verify2FA,disable2FA,submitMfaGate,renderLoc});
+Object.assign(window,{holdForm,copyWeek,renderAuth,doAuth,signOut,setTab,openListing,onMarket,onCounty,onPhotos,rmPhoto,onVideos,rmVideo,saveListing,toggleLive,delListing,filterMine,tryClose,hideGuide,renderEarnings,onLogo,saveProfile,agentAct,openBell,editAccount,accKind,accCountry,paySum,payList,recordPay,undoPay,payRules,remindAll,admBy,admFilter,demoLive,closeModal,renderMfa,startEnroll2FA,verify2FA,disable2FA,submitMfaGate,renderLoc});
 
 db.auth.onAuthStateChange((e)=>{if(e==='SIGNED_OUT')renderAuth('login');});
 boot();
