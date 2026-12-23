@@ -614,9 +614,7 @@ function panelHTML(l,f){
       <li><span class="tick">✓</span> Exact directions and pin to the building</li>
       <li><span class="tick">✓</span> Valid for this contact for 30 days, across their other listings</li>
       <li><span class="tick">✓</span> Refund route if the contact is wrong or the home is already let</li></ul>
-    <div class="badge-stack"><div class="vbadge ok"><div class="ic">✓</div><div><b>Phone verified</b><small>Lister confirmed by SMS code</small></div></div>
-      <div class="vbadge ok"><div class="ic">⛨</div><div><b>Listing authority checked</b><small>Landlord permission evidence on file</small></div></div>
-      <div class="vbadge pending"><div class="ic">⌖</div><div><b>Site visit checked</b><small>Not yet done · a phone check is not a site visit</small></div></div></div>
+    <div class="badge-stack"><div class="vbadge pending"><div class="ic">⌖</div><div><b>Site visit checked</b><small>Not yet done</small></div></div></div>
     <p class="fineprint">A contact unlock is access to a verified contact, not rent, a deposit, a reserved home or a guaranteed viewing.</p>`;
 }
 function cur0(l){ const m=STATE.markets.find(x=>x.id===l.market_id); return (m&&m.currency_local)|| (CO(STATE.country)&&CO(STATE.country).currency) || l.rent_currency; }

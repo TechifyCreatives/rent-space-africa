@@ -339,6 +339,9 @@ async function openListing(id){
   if(id){
     const {data}=await db.from('listings').select('*').eq('id',id).maybeSingle();
     if(data)l=data;
+    const pv=await db.from('listing_private').select('contact_phone,contact_whatsapp,directions').eq('listing_id',id).maybeSingle();
+    if(pv.error){mb.innerHTML='<div class="note note-err">Could not load the contact details for this listing. Please close this and try again.</div>';return;}
+    if(pv.data)l={...l,...pv.data};
   }
   STATE.editing.photos=Array.isArray(l.photos)?l.photos.slice():[];
   const homeMk=STATE.markets.find(m=>m.code.toUpperCase()==='KE')||STATE.markets[0];
@@ -544,17 +547,17 @@ async function saveListing(){
     area_sqm:parseFloat(document.getElementById('fSqm').value)||null,
     available_from:document.getElementById('fAvail').value||null,
     unlock_price_usd_cents:UNLOCK_DEFAULT_CENTS,
-    contact_phone:(document.getElementById('fPhone').value||'').trim(),
-    contact_whatsapp:(document.getElementById('fWa').value||'').trim(),
-    directions:(document.getElementById('fDir').value||'').trim(),
     photos:STATE.editing.photos,
     last_confirmed_at:new Date().toISOString()
   };
   try{
     let error;
     if(STATE.editing.id){({error}=await db.from('listings').update(rec).eq('id',STATE.editing.id));}
-    else{rec.status='draft';({error}=await db.from('listings').insert(rec));}
+    else{rec.status='draft';const res=await db.from('listings').insert(rec).select('id').single();error=res.error;if(!error)STATE.editing.id=res.data.id;}
     if(error)throw error;
+    /* contact details live in a private table the public cannot read */
+    const pv=await db.from('listing_private').upsert({listing_id:STATE.editing.id,contact_phone:(document.getElementById('fPhone').value||'').trim()||null,contact_whatsapp:(document.getElementById('fWa').value||'').trim()||null,directions:(document.getElementById('fDir').value||'').trim()||null,updated_at:new Date().toISOString()},{onConflict:'listing_id'});
+    if(pv.error)throw pv.error;
     closeModal();renderTab();
   }catch(e){note.innerHTML=`<div class="note note-err">Could not save: ${esc(e.message||e)}</div>`;btn.disabled=false;btn.textContent='Save';}
 }
