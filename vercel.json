@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    { "source": "/rent", "destination": "/api/page?p=all" },
+    { "source": "/rent/:s", "destination": "/api/page?p=country&s=:s" },
+    { "source": "/home/:s", "destination": "/api/page?p=home&s=:s" },
+    { "source": "/sitemap-africa.xml", "destination": "/api/page?p=map" }
+  ]
+}

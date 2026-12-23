@@ -96,6 +96,8 @@
   .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
   .photos{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
   .photos .pz{width:92px;height:70px;border-radius:9px;background-size:cover;background-position:center;position:relative;border:1px solid var(--border)}
+  .photos .pz .vp{position:absolute;left:5px;bottom:5px;background:rgba(0,50,54,.85);color:#fff;font-size:11px;font-weight:600;border-radius:6px;padding:1px 6px}
+  .vbar{height:7px;border-radius:6px;background:var(--border);overflow:hidden;margin-top:8px}.vbar i{display:block;height:100%;width:0;background:#60D800}
   .photos .pz button{position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;background:var(--red);color:#fff;font-size:12px;line-height:20px}
   .uploader{border:1.5px dashed var(--border-strong);border-radius:11px;padding:16px;text-align:center;cursor:pointer;color:var(--muted);font-size:13.5px;margin-top:8px}
   .uploader:hover{border-color:var(--teal);color:var(--teal-700)}
@@ -161,7 +163,7 @@ function currencyList(cur){return [...new Set(['USD',cur,...STATE.markets.map(m=
 
 const app=document.getElementById('app');
 const STATE={session:null,agent:null,markets:[],counties:{},areas:{},cities:{},editing:null,tab:'listings',mfaFactorId:null};
-const MAX_PHOTOS=15;
+const MAX_PHOTOS=15,MAX_VIDEOS=5,MAX_VIDEO_SECS=90,VIDEO_LIMIT=45*1024*1024;
 
 function esc(s){return (s==null?'':String(s)).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 function usd(c){return 'US$'+(((c||0)/100).toFixed(2));}
@@ -176,7 +178,7 @@ function renderAuth(mode){
   app.innerHTML=`<div class="auth-shell"><div class="auth-card">
     <div class="eyebrow">Partner access</div>
     <h1>${signup?'Create your partner account':'Welcome back'}</h1>
-    <p class="sub">${signup?'List vacant homes free and earn a share each time a renter unlocks your verified contact.':'Sign in to manage your listings and earnings.'}</p>
+    <p class="sub">${signup?'List vacant homes free and earn a share each time a renter unlocks your direct contact.':'Sign in to manage your listings and earnings.'}</p>
     <div id="authNote"></div>
     ${signup?`<label class="lbl">Full name</label><input class="inp" id="aName" placeholder="Jane Mwangi">
       <label class="lbl">Company or agency <span class="muted">(optional)</span></label><input class="inp" id="aCompany" placeholder="e.g. Acacia Lettings">
@@ -332,7 +334,7 @@ async function delListing(id){
 
 /* ---------- listing editor ---------- */
 async function openListing(id){
-  STATE.editing={id:id||null,photos:[],market_id:null,county_id:null,area_id:null};
+  STATE.editing={id:id||null,photos:[],videos:[],oldVideos:[],market_id:null,county_id:null,area_id:null};
   openModal(id?'Edit listing':'Add a listing');
   const mb=document.getElementById('mBody');mb.innerHTML='<div class="loading">Loading…</div>';
   let l={bedrooms:1,bathrooms:1,billing_period:'month',rent_currency:'KES',advance_months:1,status:'draft',photos:[],unlock_price_usd_cents:UNLOCK_DEFAULT_CENTS};
@@ -344,6 +346,7 @@ async function openListing(id){
     if(pv.data)l={...l,...pv.data};
   }
   STATE.editing.photos=Array.isArray(l.photos)?l.photos.slice():[];
+  STATE.editing.videos=Array.isArray(l.videos)?l.videos.slice():[];STATE.editing.oldVideos=STATE.editing.videos.slice();
   const homeMk=STATE.markets.find(m=>m.code.toUpperCase()==='KE')||STATE.markets[0];
   STATE.editing.market_id=l.market_id||(homeMk&&homeMk.id);
   STATE.editing.county_id=null;
@@ -379,7 +382,7 @@ async function openListing(id){
       <div><label class="lbl">Available from <span class="muted">optional</span></label><input class="inp" id="fAvail" type="date" value="${l.available_from?String(l.available_from).slice(0,10):''}"></div>
     </div>
     <label class="lbl">Description</label><textarea class="inp" id="fDesc" placeholder="What makes this home worth it — light, water, security, transport…">${esc(l.description||'')}</textarea>
-    <h3 style="font-size:15px;margin:18px 0 4px">Verified contact <span class="muted" style="font-weight:400;font-size:13px">(revealed only after a renter pays US$2)</span></h3>
+    <h3 style="font-size:15px;margin:18px 0 4px">Direct contact <span class="muted" style="font-weight:400;font-size:13px">(revealed only after a renter pays US$2)</span></h3>
     <div class="grid2">
       <div><label class="lbl">Contact phone</label><input class="inp" id="fPhone" value="${esc(l.contact_phone||STATE.agent.phone||'')}" inputmode="tel"></div>
       <div><label class="lbl">WhatsApp</label><input class="inp" id="fWa" value="${esc(l.contact_whatsapp||STATE.agent.phone||'')}" inputmode="tel"></div>
@@ -388,9 +391,13 @@ async function openListing(id){
     <label class="lbl" style="margin-top:16px">Photos <span class="muted" style="font-weight:400">· up to ${MAX_PHOTOS} · resized &amp; watermarked “Rent Space Africa” automatically</span></label>
     <div class="photos" id="photoStrip"></div>
     <label class="uploader" id="photoUp">＋ Add photos<input type="file" accept="image/*" multiple style="display:none" id="photoInput" onchange="onPhotos(event)"></label>
+    <label class="lbl" style="margin-top:16px">Videos <span class="muted" style="font-weight:400">· up to ${MAX_VIDEOS} · ${MAX_VIDEO_SECS} seconds each · made smaller &amp; watermarked automatically</span></label>
+    <div class="photos" id="videoStrip"></div>
+    <label class="uploader" id="videoUp">＋ Add videos<input type="file" accept="video/*" multiple style="display:none" id="videoInput" onchange="onVideos(event)"></label>
+    <div id="videoNote"></div>
     <div id="editNote"></div>`;
   await renderLoc();
-  renderPhotoStrip();
+  renderPhotoStrip();renderVideoStrip();
   document.getElementById('photoUp').onclick=(e)=>{if(e.target.tagName!=='INPUT')document.getElementById('photoInput').click();};
   document.getElementById('mFoot').innerHTML=`<button class="btn btn-ghost btn-sm" onclick="closeModal()">Cancel</button>
     <button class="btn btn-primary btn-sm" id="saveBtn" onclick="saveListing()">${id?'Save changes':'Create listing'}</button>`;
@@ -456,6 +463,11 @@ function renderPhotoStrip(){
   strip.innerHTML=STATE.editing.photos.map((u,i)=>`<div class="pz" style="background-image:url('${esc(u)}')"><button onclick="rmPhoto(${i})" title="Remove">✕</button></div>`).join('');
 }
 function rmPhoto(i){STATE.editing.photos.splice(i,1);renderPhotoStrip();}
+function renderVideoStrip(){
+  const s=document.getElementById('videoStrip');if(!s)return;
+  s.innerHTML=STATE.editing.videos.map((v,i)=>`<div class="pz" style="background-color:#003236;${v.poster?`background-image:url('${esc(v.poster)}')`:''}"><span class="vp">▶ ${v.secs?Math.floor(v.secs/60)+':'+String(v.secs%60).padStart(2,'0'):''}</span><button onclick="rmVideo(${i})" title="Remove" aria-label="Remove video ${i+1}">✕</button></div>`).join('');
+}
+function rmVideo(i){STATE.editing.videos.splice(i,1);renderVideoStrip();}
 
 /* watermark + upload */
 const WM_LOGO=new Image();WM_LOGO.src='logo.svg';
@@ -518,6 +530,87 @@ async function onPhotos(ev){
   note.innerHTML='';
 }
 
+/* ---------- videos: shrink to 720p, stamp the logo, upload ---------- */
+function videoMime(){return ['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm','video/mp4'].find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t))||'';}
+function openVideo(file){return new Promise((res,rej)=>{
+  const v=document.createElement('video');v.playsInline=true;v.preload='auto';v.src=URL.createObjectURL(file);
+  const bad=()=>rej(new Error('This video format cannot be opened here. On iPhone choose Settings, Camera, Formats, Most Compatible, then record again, or send an MP4.'));
+  const t=setTimeout(bad,20000);
+  v.onloadeddata=()=>{clearTimeout(t);v.videoWidth?res(v):bad();};v.onerror=()=>{clearTimeout(t);bad();};
+});}
+async function shrinkVideo(v,ac,onPct){
+  const mime=videoMime();if(!mime||!HTMLCanvasElement.prototype.captureStream)throw new Error('unsupported');
+  try{await WM_LOGO.decode();}catch(e){}
+  const k=Math.min(1,1280/Math.max(v.videoWidth,v.videoHeight)),w=Math.round(v.videoWidth*k/2)*2,h=Math.round(v.videoHeight*k/2)*2;
+  const cv=document.createElement('canvas');cv.width=w;cv.height=h;const g=cv.getContext('2d');
+  const badge=document.createElement('canvas');badge.width=w;badge.height=h;const b=badge.getContext('2d');
+  if(WM_LOGO.complete&&WM_LOGO.naturalWidth){const lw=Math.max(110,Math.round(Math.min(w,h)*.24)),lh=lw*175/660,m=Math.round(lw*.09),pd=Math.round(w*.02);b.fillStyle='rgba(255,255,255,.9)';roundRect(b,w-lw-2*m-pd,pd,lw+2*m,lh+2*m,m);b.fill();b.drawImage(WM_LOGO,w-lw-m-pd,pd+m,lw,lh);}
+  const draw=()=>{g.drawImage(v,0,0,w,h);g.drawImage(badge,0,0);};draw();
+  const stream=cv.captureStream(30);
+  if(ac){try{await ac.resume();const d=ac.createMediaStreamDestination();ac.createMediaElementSource(v).connect(d);d.stream.getAudioTracks().forEach(t=>stream.addTrack(t));}catch(e){}}
+  const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:2200000,audioBitsPerSecond:96000}),parts=[];
+  rec.ondataavailable=e=>{if(e.data.size)parts.push(e.data);};
+  let poster=null,live=true;
+  const hid=()=>{if(!live)return;if(document.hidden){v.pause();if(rec.state==='recording')rec.pause();}else{if(rec.state==='paused')rec.resume();v.play().catch(()=>{});}};
+  document.addEventListener('visibilitychange',hid);
+  try{
+    v.currentTime=0;await v.play();rec.start(1000);
+    await new Promise((res,rej)=>{
+      const loop=()=>{if(!live)return;draw();if(!poster&&v.currentTime>=Math.min(1,v.duration/2))poster=new Promise(q=>cv.toBlob(q,'image/jpeg',.82));onPct(Math.min(100,Math.round(v.currentTime/v.duration*100)));requestAnimationFrame(loop);};
+      v.onended=()=>res();v.onerror=()=>rej(new Error('The video stopped part way. Please try again.'));rec.onerror=()=>rej(new Error('Could not process this video.'));loop();
+    });
+    live=false;const done=new Promise(q=>rec.onstop=q);rec.stop();await done;
+    const type=mime.split(';')[0];
+    return {blob:new Blob(parts,{type}),type,poster:poster?await poster:null};
+  }finally{live=false;document.removeEventListener('visibilitychange',hid);stream.getTracks().forEach(t=>t.stop());v.pause();}
+}
+async function onVideos(ev){
+  let files=[...ev.target.files];ev.target.value='';if(!files.length)return;
+  const ed=STATE.editing,note=document.getElementById('videoNote'),save=document.getElementById('saveBtn'),up=document.getElementById('videoInput');
+  const msgs=[],err=m=>{msgs.push(m);};
+  const room=MAX_VIDEOS-ed.videos.length;
+  if(files.length>room){err(`You can add up to ${MAX_VIDEOS} videos per home, so some were skipped.`);files=files.slice(0,Math.max(0,room));}
+  let ac=null;try{ac=new (window.AudioContext||window.webkitAudioContext)();ac.resume();}catch(e){}
+  if(save)save.disabled=true;up.disabled=true;
+  for(let n=0;n<files.length&&STATE.editing===ed;n++){
+    const f=files[n],label=files.length>1?`video ${n+1} of ${files.length}`:'your video';let v=null;
+    const show=(t,p)=>{note.innerHTML=`<div class="note note-info">${t}<div class="vbar"><i style="width:${p}%"></i></div></div>`;};
+    try{
+      show(`Opening ${label}…`,0);v=await openVideo(f);
+      if(isFinite(v.duration)&&v.duration>MAX_VIDEO_SECS+1)throw new Error(`This video is ${Math.round(v.duration)} seconds. Please trim it to ${MAX_VIDEO_SECS} seconds or less.`);
+      if(!isFinite(v.duration))throw new Error('We could not read the length of this video. Please send it as an MP4.');
+      let out;const secs=Math.round(v.duration);
+      try{out=await shrinkVideo(v,ac,p=>show(`Preparing ${label}, ${p}%. Keep this page open.`,p));if(out.blob.size<1000)throw new Error('empty');}
+      catch(e){
+        const okType=['video/mp4','video/webm'].includes(f.type);
+        if(!okType||f.size>VIDEO_LIMIT)throw new Error('This phone or browser could not shrink the video. Please try Chrome, or send an MP4 under 45 MB.');
+        out={blob:f,type:f.type,poster:null};
+      }
+      if(STATE.editing!==ed)break;
+      if(out.blob.size>VIDEO_LIMIT)throw new Error('The video is still over 45 MB. Please trim it.');
+      show(`Uploading ${label} (${(out.blob.size/1048576).toFixed(1)} MB)…`,100);
+      const base=`${STATE.agent.id}/${Date.now()}_${Math.random().toString(36).slice(2,8)}`;
+      const path=base+(out.type==='video/mp4'?'.mp4':'.webm');
+      const u=await db.storage.from('listing-videos').upload(path,out.blob,{contentType:out.type,upsert:false});if(u.error)throw u.error;
+      let poster='';
+      if(out.poster){const q=await db.storage.from('listing-photos').upload(base+'_poster.jpg',out.poster,{contentType:'image/jpeg',upsert:false});if(!q.error)poster=db.storage.from('listing-photos').getPublicUrl(base+'_poster.jpg').data.publicUrl;}
+      ed.videos.push({url:db.storage.from('listing-videos').getPublicUrl(path).data.publicUrl,poster,secs});
+      if(STATE.editing===ed)renderVideoStrip();
+    }catch(e){err(esc(f.name)+': '+esc(e.message||e));}
+    finally{if(v)URL.revokeObjectURL(v.src);}
+  }
+  try{ac&&ac.close();}catch(e){}
+  if(STATE.editing!==ed)return;
+  if(save)save.disabled=false;up.disabled=false;
+  note.innerHTML=msgs.map(m=>`<div class="note note-err">${m}</div>`).join('');
+}
+/* free the space used by videos the partner removed */
+async function cleanVideos(){
+  const keep=new Set(STATE.editing.videos.map(v=>v.url)),mark='/listing-videos/';
+  const gone=STATE.editing.oldVideos.filter(v=>v&&v.url&&!keep.has(v.url)&&v.url.includes(mark)).map(v=>v.url.split(mark)[1]);
+  if(gone.length)try{await db.storage.from('listing-videos').remove(gone);}catch(e){}
+}
+
 async function saveListing(){
   const btn=document.getElementById('saveBtn');btn.disabled=true;btn.textContent='Saving…';
   const note=document.getElementById('editNote');
@@ -548,6 +641,7 @@ async function saveListing(){
     available_from:document.getElementById('fAvail').value||null,
     unlock_price_usd_cents:UNLOCK_DEFAULT_CENTS,
     photos:STATE.editing.photos,
+    videos:STATE.editing.videos,
     last_confirmed_at:new Date().toISOString()
   };
   try{
@@ -558,6 +652,7 @@ async function saveListing(){
     /* contact details live in a private table the public cannot read */
     const pv=await db.from('listing_private').upsert({listing_id:STATE.editing.id,contact_phone:(document.getElementById('fPhone').value||'').trim()||null,contact_whatsapp:(document.getElementById('fWa').value||'').trim()||null,directions:(document.getElementById('fDir').value||'').trim()||null,updated_at:new Date().toISOString()},{onConflict:'listing_id'});
     if(pv.error)throw pv.error;
+    await cleanVideos();
     closeModal();renderTab();
   }catch(e){note.innerHTML=`<div class="note note-err">Could not save: ${esc(e.message||e)}</div>`;btn.disabled=false;btn.textContent='Save';}
 }
@@ -577,7 +672,7 @@ async function renderEarnings(body){
     <div class="panel"><h3>Earnings history</h3>
     ${(rows&&rows.length)?`<table class="tbl"><thead><tr><th>Date</th><th>Listing</th><th style="text-align:right">You earned</th></tr></thead><tbody>
       ${rows.map(r=>`<tr><td>${new Date(r.created_at).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}</td><td>${esc((r.listings&&r.listings.title)||'—')}</td><td style="text-align:right;font-weight:600;color:var(--ink)">${usd(r.amount_usd_cents)}</td></tr>`).join('')}
-    </tbody></table>`:`<div class="empty" style="border:none;padding:24px 0">No earnings yet. You earn 10% every time a renter pays to unlock a verified contact on your listings. Crediting activates once live card payments are switched on.</div>`}
+    </tbody></table>`:`<div class="empty" style="border:none;padding:24px 0">No earnings yet. You earn 10% every time a renter pays to unlock a direct contact on your listings. Crediting activates once live card payments are switched on.</div>`}
     </div>`;
 }
 
@@ -771,7 +866,7 @@ function openModal(title){document.getElementById('mTitle').textContent=title;do
 function closeModal(){document.getElementById('scrim').classList.remove('on');document.getElementById('modal').classList.remove('on');STATE.editing=null;}
 
 /* expose */
-Object.assign(window,{renderAuth,doAuth,signOut,setTab,openListing,onMarket,onCounty,onPhotos,rmPhoto,saveListing,toggleLive,delListing,renderEarnings,onLogo,saveProfile,setAgentStatus,delAgent,closeModal,renderMfa,startEnroll2FA,verify2FA,disable2FA,submitMfaGate,renderLoc});
+Object.assign(window,{renderAuth,doAuth,signOut,setTab,openListing,onMarket,onCounty,onPhotos,rmPhoto,onVideos,rmVideo,saveListing,toggleLive,delListing,renderEarnings,onLogo,saveProfile,setAgentStatus,delAgent,closeModal,renderMfa,startEnroll2FA,verify2FA,disable2FA,submitMfaGate,renderLoc});
 
 db.auth.onAuthStateChange((e)=>{if(e==='SIGNED_OUT')renderAuth('login');});
 boot();
