@@ -440,10 +440,12 @@ async function renderHome(code){
     <div class="fld"><label>Home type</label><select id="type"><option value="">Any type</option><option>Bedsitter</option><option>Studio</option><option>1 Bedroom</option><option>2 Bedroom</option><option>3+ Bedroom</option><option>Apartment</option><option>Furnished</option></select></div>
     <button class="btn btn-primary" onclick="doFilter()">Search</button></div>`;
 
-  const {data:listings,error}=await db.from('listings')
-    .select('id,title,rent_amount_cents,rent_currency,billing_period,area_sqm,bedrooms,furnished,property_type,unlock_price_usd_cents,last_confirmed_at,photos,videos,area_label,locations:area_id(name),properties(location_nodes(name))')
+  let {data:listings,error}=await db.from('listings')
+    .select('id,title,rent_amount_cents,rent_currency,billing_period,area_sqm,bedrooms,furnished,property_type,unlock_price_usd_cents,last_confirmed_at,is_demo,photos,videos,area_label,locations:area_id(name),properties(location_nodes(name))')
     .eq('market_id',mId(code)).eq('status','live').order('last_confirmed_at',{ascending:false});
   if(error){app.innerHTML='<div class="wrap" style="padding:50px 0;text-align:center"><h2>We could not load homes</h2><p style="margin:8px 0 16px">Please check your connection and try again.</p><button class="btn btn-primary" onclick="router()">Try again</button></div>';return;}
+  /* sample homes step aside once a country has 3 real ones */
+  if((listings||[]).filter(l=>!l.is_demo).length>=3)listings=listings.filter(l=>!l.is_demo);
   if(STATE.country!==code||!/^#\/[a-z]{2}\/?$/i.test(location.hash))return;
   if(!isLive(code)&&!(listings||[]).length){
     app.innerHTML=`<div class="wrap" style="padding:14px 18px 40px">
@@ -466,11 +468,11 @@ async function renderHome(code){
     const ph=(l.photos&&l.photos.length)?`background-image:url('${esc(l.photos[0])}')`:`background:${grad(l.id)}`;
     const f=fresh(l.last_confirmed_at);
     return `<a class="card" data-loc="${esc((loc+' '+l.title).toLowerCase())}" data-id="${l.id}" data-type="${esc(typeWords(l))}" href="#/${code.toLowerCase()}/listing/${l.id}">
-      <div class="photo" style="${ph}"><span class="tag">${esc(homeType(l))}</span>${f?`<span class="fresh"><span class="dot"></span> Confirmed ${f}</span>`:''}${vids(l).length?'<span class="vtag">▶ Video</span>':''}<button class="heart ${sv.includes(l.id)?'on':''}" aria-pressed="${sv.includes(l.id)}" aria-label="Save this home" onclick="toggleSave(event,'${l.id}',this)">${sv.includes(l.id)?'♥':'♡'}</button></div>
+      <div class="photo" style="${ph}"><span class="tag">${l.is_demo?'Sample · ':''}${esc(homeType(l))}</span>${f?`<span class="fresh"><span class="dot"></span> Confirmed ${f}</span>`:''}${vids(l).length?'<span class="vtag">▶ Video</span>':''}<button class="heart ${sv.includes(l.id)?'on':''}" aria-pressed="${sv.includes(l.id)}" aria-label="Save this home" onclick="toggleSave(event,'${l.id}',this)">${sv.includes(l.id)?'♥':'♡'}</button></div>
       <div class="body"><div class="rent">${money(l.rent_amount_cents,l.rent_currency)} <span>/${esc(l.billing_period)}</span></div>
       <div class="loc">${esc(l.title)}</div>
       <div class="meta"><span>📍 ${esc(loc||'See listing')}</span>${l.area_sqm?`<span><b>~${Math.round(l.area_sqm)}m²</b></span>`:''}</div>
-      <div class="foot"><div class="unlock">Unlock contact<b>${usd(l.unlock_price_usd_cents)}</b></div><div class="cta">View home →</div></div></div></a>`;
+      <div class="foot"><div class="unlock">${l.is_demo?'Sample home<b>Not for rent</b>':`Unlock contact<b>${usd(l.unlock_price_usd_cents)}</b>`}</div><div class="cta">View home →</div></div></div></a>`;
   }).join('');
   app.innerHTML=`<div class="wrap" style="padding:0 18px 40px">
     <section class="hero">
@@ -576,7 +578,7 @@ async function renderDetail(code,id){
   app.innerHTML=`<div class="wrap" style="padding:18px 18px 40px"><div class="skel sk-line sm" style="height:13px;margin-bottom:16px"></div><div class="detail"><div><div class="sk-gallery">${[0,1,2,3,4].map(()=>'<div class="skel"></div>').join('')}</div><div class="skel sk-line lg" style="height:28px;margin:18px 0 8px"></div><div class="skel sk-line md"></div><div class="skel sk-line" style="margin-top:18px"></div><div class="skel sk-line md" style="margin-top:9px"></div></div><div><div class="skel sk-panel"></div></div></div></div>`;
   await Promise.all([loadMarkets(),loadFx()]);
   const {data:l}=await db.from('listings')
-    .select('id,market_id,title,description,rent_amount_cents,rent_currency,billing_period,area_sqm,bedrooms,bathrooms,furnished,deposit_cents,advance_months,move_in_total_cents,available_from,unlock_price_usd_cents,last_confirmed_at,photos,videos,area_label,locations:area_id(name),properties(location_nodes(name)),listing_charges(label,amount_cents,currency,recurring,basis,sort),listing_amenities(amenity)')
+    .select('id,market_id,title,description,rent_amount_cents,rent_currency,billing_period,area_sqm,bedrooms,bathrooms,furnished,deposit_cents,advance_months,move_in_total_cents,available_from,unlock_price_usd_cents,last_confirmed_at,is_demo,photos,videos,area_label,locations:area_id(name),properties(location_nodes(name)),listing_charges(label,amount_cents,currency,recurring,basis,sort),listing_amenities(amenity)')
     .eq('id',id).eq('status','live').maybeSingle();
   if(!l){ app.innerHTML='<div class="wrap" style="padding:40px 18px"><h1 style="font-size:26px">Home not found</h1><p style="margin-top:8px"><a href="#/'+esc(code)+'" style="color:var(--teal-700);font-weight:600">← Back to results</a></p></div>'; return; }
   const loc=(l.locations&&l.locations.name)||l.area_label||(l.properties&&l.properties.location_nodes?l.properties.location_nodes.name:'');
@@ -607,6 +609,7 @@ async function renderDetail(code,id){
 }
 
 function panelHTML(l,f){
+  if(l.is_demo)return `<div class="pill pill-teal" style="margin-bottom:10px">Sample home</div><div class="price">This home is not for rent</div><p style="font-size:14.5px;margin:10px 0 16px">It shows how a listing looks. On a real home, you pay US$2 here to unlock the lister's phone, WhatsApp and directions.</p><a class="btn btn-primary" style="width:100%" href="portal.html">List your own home free</a>`;
   const est=localEst(l.unlock_price_usd_cents,cur0(l));
   return `${f?`<div class="pill pill-verified" style="margin-bottom:10px"><span class="dot"></span> Availability confirmed by lister ${f}</div>`:''}
     <div class="price">Unlock contact<br>${usd(l.unlock_price_usd_cents)}</div>
