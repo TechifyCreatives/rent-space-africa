@@ -99,6 +99,30 @@
   .uploader{border:1.5px dashed var(--border-strong);border-radius:11px;padding:16px;text-align:center;cursor:pointer;color:var(--muted);font-size:13.5px;margin-top:8px}
   .uploader:hover{border-color:var(--teal);color:var(--teal-700)}
   .cascade{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+  .guide{border:1px solid var(--teal-100);background:var(--teal-50);border-radius:12px;margin-bottom:16px;overflow:hidden}
+  .guide>summary{list-style:none;cursor:pointer;padding:12px 14px;font-size:13.5px;font-weight:700;color:var(--teal-800);display:flex;align-items:center;gap:8px}
+  .guide>summary::-webkit-details-marker{display:none}
+  .guide .gtog{margin-left:auto;font-size:12px;font-weight:600;color:var(--teal-700)}
+  .guide[open] .gtog{visibility:hidden}
+  .guide-in{padding:4px 14px 16px;display:grid;grid-template-columns:230px 1fr;gap:18px;align-items:start}
+  .gcard{background:#fff;border:1px solid var(--border);border-radius:12px;overflow:hidden;box-shadow:var(--shadow-sm)}
+  .gphoto{height:118px;background:linear-gradient(135deg,#1b6f78,#0e7c86 60%,#3a9aa2);position:relative}
+  .gtag{position:absolute;top:8px;left:8px;background:rgba(255,255,255,.92);color:var(--ink);font-size:10px;font-weight:700;padding:3px 7px;border-radius:6px}
+  .gfresh{position:absolute;bottom:8px;left:8px;background:rgba(11,33,36,.6);color:#fff;font-size:9.5px;font-weight:600;padding:3px 7px;border-radius:999px;display:flex;align-items:center;gap:4px}
+  .gfresh .gdot{width:6px;height:6px;border-radius:50%;background:#54e0a6}
+  .gbody{padding:11px 12px}
+  .grent{font-family:var(--serif);font-weight:600;font-size:16px;color:var(--ink)}.grent small{font-size:11px;color:var(--muted);font-weight:500}
+  .gtitle{font-weight:600;color:var(--ink);font-size:13px;margin-top:3px}
+  .gmeta{font-size:11.5px;color:var(--muted);margin-top:5px}
+  .gfoot{gap:8px;white-space:nowrap;display:flex;justify-content:space-between;align-items:center;margin-top:9px;padding-top:8px;border-top:1px dashed var(--border);font-size:11px;color:var(--body)}
+  .gfoot b{color:var(--ink)}.gcta{color:var(--teal-700);font-weight:700}
+  .gb{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;background:var(--amber);color:#fff;font-size:10px;font-weight:700;vertical-align:middle}
+  .gb1,.gb2{position:absolute}.gb1{top:8px;right:8px}.gb2{top:9px;left:80px}
+  .glegend{margin:0;padding-left:0;list-style:none;font-size:12.5px;color:var(--body);line-height:1.45}
+  .glegend li{margin-bottom:6px;display:flex;gap:8px}
+  .glegend li b{flex:none;display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--amber);color:#fff;font-size:10px}
+  .glegend u{text-decoration:none;color:var(--teal-800);font-weight:700}
+  @media(max-width:620px){.guide-in{grid-template-columns:1fr}}
   .loading{padding:50px 0;text-align:center;color:var(--muted)}
   .logo-up{display:flex;align-items:center;gap:14px;margin-top:8px}
   .logo-prev{width:64px;height:64px;border-radius:12px;border:1px solid var(--border);background:var(--teal-50) center/cover no-repeat;display:grid;place-items:center;color:var(--teal-700);font-weight:700}
@@ -129,10 +153,12 @@ const SUPABASE_KEY='sb_publishable_Bb-RDdF04HzdwPaODpPB5g_WkMLmaIz';
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
 const UNLOCK_DEFAULT_CENTS=200;
 const BILLING=['month','week','day'];
-const CURRENCIES=['KES','USD','TZS','UGX','NGN','GHS','ZAR'];
+const PTYPES={bedsitter:'Bedsitter',single_room:'Single room',studio:'Studio',apartment:'Apartment',maisonette:'Maisonette',bungalow:'Bungalow',townhouse:'Townhouse',stand_alone:'Stand alone house',furnished_monthly:'Furnished monthly'};
+function currencyList(cur){return [...new Set(['USD',cur,...STATE.markets.map(m=>m.currency_local)].filter(Boolean))].sort();}
 
 const app=document.getElementById('app');
-const STATE={session:null,agent:null,markets:[],counties:{},areas:{},editing:null,tab:'listings'};
+const STATE={session:null,agent:null,markets:[],counties:{},areas:{},cities:{},editing:null,tab:'listings',mfaFactorId:null};
+const MAX_PHOTOS=15;
 
 function esc(s){return (s==null?'':String(s)).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 function usd(c){return 'US$'+(((c||0)/100).toFixed(2));}
@@ -200,11 +226,12 @@ async function boot(){
   const {data:{session}}=await db.auth.getSession();
   STATE.session=session;
   if(!session){renderAuth('login');return;}
+  if(await needsMfa()){ mfaGate(); return; }
   let {data:agent}=await db.from('agents').select('*').eq('id',session.user.id).maybeSingle();
   if(!agent){ await ensureAgentProfile({}); const r=await db.from('agents').select('*').eq('id',session.user.id).maybeSingle(); agent=r.data; }
   STATE.agent=agent;
-  if(agent&&agent.status==='blocked'){
-    app.innerHTML=`<div class="auth-shell"><div class="auth-card"><div class="eyebrow">Account blocked</div><h1>Your account is blocked</h1><p class="sub">This partner account has been blocked by an administrator. Please contact Rent Space Africa support.</p><button class="btn btn-ghost" style="width:100%" onclick="signOut()">Sign out</button></div></div>`;
+  if(agent&&(agent.status!=='active'||agent.deleted_at)){
+    app.innerHTML=`<div class="auth-shell"><div class="auth-card"><div class="eyebrow">Account not active</div><h1>Your account is not active</h1><p class="sub">This partner account has been switched off by an administrator. Please contact Rent Space Africa support.</p><button class="btn btn-ghost" style="width:100%" onclick="signOut()">Sign out</button></div></div>`;
     return;
   }
   await loadMarkets();
@@ -212,8 +239,14 @@ async function boot(){
 }
 async function loadMarkets(){
   if(STATE.markets.length)return;
-  const {data}=await db.from('markets').select('id,code,name,currency_local,status').in('status',['live','pilot']).order('name');
+  const {data}=await db.from('markets').select('id,code,name,currency_local,status').in('status',['live','pilot','soon']).order('name');
   STATE.markets=data||[];
+}
+async function loadCities(marketId){
+  if(STATE.cities[marketId])return STATE.cities[marketId];
+  const {data}=await db.from('locations').select('id,name').eq('market_id',marketId).eq('kind','city').order('name');
+  STATE.cities[marketId]=data||[];
+  return STATE.cities[marketId];
 }
 async function loadCounties(marketId){
   if(STATE.counties[marketId])return STATE.counties[marketId];
@@ -305,30 +338,27 @@ async function openListing(id){
     if(data)l=data;
   }
   STATE.editing.photos=Array.isArray(l.photos)?l.photos.slice():[];
-  STATE.editing.market_id=l.market_id||(STATE.markets[0]&&STATE.markets[0].id);
-  STATE.editing.county_id=l.area_county_id||null;
+  const homeMk=STATE.markets.find(m=>m.code.toUpperCase()==='KE')||STATE.markets[0];
+  STATE.editing.market_id=l.market_id||(homeMk&&homeMk.id);
+  STATE.editing.county_id=null;
   STATE.editing.area_id=l.area_id||null;
-  const counties=await loadCounties(STATE.editing.market_id);
-  let areas=[];
-  // try to infer county from stored area
+  // infer county for an existing Kenya listing (area -> parent county)
   if(STATE.editing.area_id){
     const {data:node}=await db.from('locations').select('parent_id').eq('id',STATE.editing.area_id).maybeSingle();
-    if(node&&node.parent_id){STATE.editing.county_id=node.parent_id;areas=await loadAreas(node.parent_id);}
+    if(node&&node.parent_id)STATE.editing.county_id=node.parent_id;
   }
   mb.innerHTML=`
+    ${cardGuideHTML()}
     <label class="lbl">Listing title</label><input class="inp" id="fTitle" value="${esc(l.title||'')}" placeholder="e.g. Bright 2-bedroom, Kilimani">
-    <div class="cascade">
-      <div><label class="lbl">Country</label><select class="inp" id="fMarket" onchange="onMarket()">${STATE.markets.map(m=>`<option value="${m.id}" ${m.id===STATE.editing.market_id?'selected':''}>${esc(m.name)}</option>`).join('')}</select></div>
-      <div><label class="lbl">County</label><select class="inp" id="fCounty" onchange="onCounty()"><option value="">Select county</option>${counties.map(c=>`<option value="${c.id}" ${c.id===STATE.editing.county_id?'selected':''}>${esc(c.name)}</option>`).join('')}</select></div>
-      <div><label class="lbl">Area</label><select class="inp" id="fArea"><option value="">Select area</option>${areas.map(ar=>`<option value="${ar.id}" ${ar.id===STATE.editing.area_id?'selected':''}>${esc(ar.name)}</option>`).join('')}</select></div>
-    </div>
+    <div class="cascade" id="locWrap"><div class="loading" style="grid-column:1/-1">Loading locations…</div></div>
+    <label class="lbl">Property type</label><select class="inp" id="fType">${Object.entries(PTYPES).map(([v,t])=>`<option value="${v}" ${(l.property_type||'apartment')===v?'selected':''}>${t}</option>`).join('')}</select>
     <div class="grid2">
       <div><label class="lbl">Bedrooms</label><select class="inp" id="fBeds">${[0,1,2,3,4,5].map(n=>`<option value="${n}" ${l.bedrooms===n?'selected':''}>${n===0?'Bedsitter / Studio':n+(n>1?' bedrooms':' bedroom')}</option>`).join('')}</select></div>
       <div><label class="lbl">Bathrooms</label><select class="inp" id="fBaths">${[1,2,3,4].map(n=>`<option value="${n}" ${l.bathrooms===n?'selected':''}>${n}</option>`).join('')}</select></div>
     </div>
     <div class="grid2">
       <div><label class="lbl">Monthly rent</label><input class="inp" id="fRent" inputmode="numeric" value="${l.rent_amount_cents?Math.round(l.rent_amount_cents/100):''}" placeholder="e.g. 45000"></div>
-      <div><label class="lbl">Currency</label><select class="inp" id="fCur">${CURRENCIES.map(c=>`<option ${l.rent_currency===c?'selected':''}>${c}</option>`).join('')}</select></div>
+      <div><label class="lbl">Currency</label><select class="inp" id="fCur">${currencyList(l.rent_currency).map(c=>`<option ${l.rent_currency===c?'selected':''}>${c}</option>`).join('')}</select></div>
     </div>
     <div class="grid2">
       <div><label class="lbl">Billing</label><select class="inp" id="fBill">${BILLING.map(b=>`<option ${l.billing_period===b?'selected':''}>${b}</option>`).join('')}</select></div>
@@ -349,25 +379,71 @@ async function openListing(id){
       <div><label class="lbl">WhatsApp</label><input class="inp" id="fWa" value="${esc(l.contact_whatsapp||STATE.agent.phone||'')}" inputmode="tel"></div>
     </div>
     <label class="lbl">Directions to the building</label><textarea class="inp" id="fDir" placeholder="Landmark, road, gate colour, floor…">${esc(l.directions||'')}</textarea>
-    <label class="lbl" style="margin-top:16px">Photos <span class="muted" style="font-weight:400">· watermarked with “Rent Space Africa” automatically</span></label>
+    <label class="lbl" style="margin-top:16px">Photos <span class="muted" style="font-weight:400">· up to ${MAX_PHOTOS} · resized &amp; watermarked “Rent Space Africa” automatically</span></label>
     <div class="photos" id="photoStrip"></div>
     <label class="uploader" id="photoUp">＋ Add photos<input type="file" accept="image/*" multiple style="display:none" id="photoInput" onchange="onPhotos(event)"></label>
     <div id="editNote"></div>`;
+  await renderLoc();
   renderPhotoStrip();
   document.getElementById('photoUp').onclick=(e)=>{if(e.target.tagName!=='INPUT')document.getElementById('photoInput').click();};
   document.getElementById('mFoot').innerHTML=`<button class="btn btn-ghost btn-sm" onclick="closeModal()">Cancel</button>
     <button class="btn btn-primary btn-sm" id="saveBtn" onclick="saveListing()">${id?'Save changes':'Create listing'}</button>`;
 }
-async function onMarket(){
-  const mid=document.getElementById('fMarket').value;STATE.editing.market_id=mid;
+async function renderLoc(){
+  const wrap=document.getElementById('locWrap');if(!wrap)return;
+  const mid=STATE.editing.market_id;
+  const countrySel=`<div><label class="lbl">Country</label><select class="inp" id="fMarket" onchange="onMarket()">${STATE.markets.map(m=>`<option value="${m.id}" ${m.id===mid?'selected':''}>${esc(m.name)}${(m.status!=='live'&&m.status!=='pilot')?' · opening soon':''}</option>`).join('')}</select></div>`;
   const counties=await loadCounties(mid);
-  document.getElementById('fCounty').innerHTML=`<option value="">Select county</option>`+counties.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');
-  document.getElementById('fArea').innerHTML=`<option value="">Select area</option>`;
+  if(counties.length){
+    // Kenya-style county -> area
+    let areas=STATE.editing.county_id?await loadAreas(STATE.editing.county_id):[];
+    wrap.innerHTML=countrySel
+      +`<div><label class="lbl">County</label><select class="inp" id="fCounty" onchange="onCounty()"><option value="">Select county</option>${counties.map(c=>`<option value="${c.id}" ${c.id===STATE.editing.county_id?'selected':''}>${esc(c.name)}</option>`).join('')}</select></div>`
+      +`<div><label class="lbl">Area</label><select class="inp" id="fArea"><option value="">Select area</option>${areas.map(ar=>`<option value="${ar.id}" ${ar.id===STATE.editing.area_id?'selected':''}>${esc(ar.name)}</option>`).join('')}</select></div>`;
+  } else {
+    // every other country -> city
+    const cities=await loadCities(mid);
+    wrap.innerHTML=countrySel
+      +`<div style="grid-column:span 2"><label class="lbl">City</label><select class="inp" id="fArea">${cities.length?`<option value="">Select city</option>`+cities.map(c=>`<option value="${c.id}" ${c.id===STATE.editing.area_id?'selected':''}>${esc(c.name)}</option>`).join(''):`<option value="">No cities listed for this country yet</option>`}</select></div>`;
+  }
+}
+async function onMarket(){
+  STATE.editing.market_id=document.getElementById('fMarket').value;
+  STATE.editing.county_id=null;STATE.editing.area_id=null;
+  const mk=STATE.markets.find(m=>m.id===STATE.editing.market_id);
+  if(mk&&mk.currency_local)document.getElementById('fCur').value=mk.currency_local;
+  await renderLoc();
 }
 async function onCounty(){
-  const cid=document.getElementById('fCounty').value;STATE.editing.county_id=cid;
+  const cid=document.getElementById('fCounty').value;STATE.editing.county_id=cid;STATE.editing.area_id=null;
   const areas=cid?await loadAreas(cid):[];
   document.getElementById('fArea').innerHTML=`<option value="">Select area</option>`+areas.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join('');
+}
+/* ---------- card-anatomy guide (what shows where) ---------- */
+function cardGuideHTML(){
+  return `<details class="guide">
+    <summary><span>👁</span> What shows where on the renter's card? <span class="gtog">show</span></summary>
+    <div class="guide-in">
+      <div class="gcard">
+        <div class="gphoto"><span class="gb gb1">1</span><span class="gtag">2 Bedroom</span><span class="gfresh"><span class="gdot"></span>Confirmed 2d</span><span class="gb gb2">2</span></div>
+        <div class="gbody">
+          <div class="grent">KES 45,000 <small>/month</small> <span class="gb gb3">3</span></div>
+          <div class="gtitle">Bright 2-bedroom, Kilimani <span class="gb gb4">4</span></div>
+          <div class="gmeta">📍 Kilimani <span class="gb gb5">5</span> &nbsp; ~85m² <span class="gb gb6">6</span></div>
+          <div class="gfoot"><span>Unlock contact <b>US$2</b> <span class="gb gb7">7</span></span><span class="gcta">View home →</span></div>
+        </div>
+      </div>
+      <ol class="glegend">
+        <li><b>1</b><span>First <u>photo</u> you upload becomes the cover. Add your best shot first.</span></li>
+        <li><b>2</b><span><u>Bedrooms</u> → the home-type tag (Bedsitter, 1 Bedroom, 2 Bedroom).</span></li>
+        <li><b>3</b><span><u>Monthly rent</u> + <u>billing</u> → the price line.</span></li>
+        <li><b>4</b><span><u>Listing title</u> → the bold heading. Keep it specific.</span></li>
+        <li><b>5</b><span><u>County + area</u> (Kenya) or <u>city</u> → the location pin.</span></li>
+        <li><b>6</b><span><u>Approx. size</u> → shown if you add it (optional).</span></li>
+        <li><b>7</b><span>Fixed US$2 unlock. Your <u>phone, WhatsApp &amp; directions</u> stay hidden until a renter pays.</span></li>
+      </ol>
+    </div>
+  </details>`;
 }
 function renderPhotoStrip(){
   const strip=document.getElementById('photoStrip');if(!strip)return;
@@ -407,9 +483,13 @@ function watermark(file){
 function roundRect(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
 
 async function onPhotos(ev){
-  const files=[...ev.target.files];ev.target.value='';
+  let files=[...ev.target.files];ev.target.value='';
   if(!files.length)return;
-  const note=document.getElementById('editNote');note.innerHTML=`<div class="note note-info">Watermarking and uploading ${files.length} photo${files.length>1?'s':''}…</div>`;
+  const note=document.getElementById('editNote');
+  const room=MAX_PHOTOS-STATE.editing.photos.length;
+  if(room<=0){note.innerHTML=`<div class="note note-err">You can upload up to ${MAX_PHOTOS} photos. Remove one to add another.</div>`;return;}
+  if(files.length>room){files=files.slice(0,room);note.innerHTML=`<div class="note note-info">Only ${room} more photo${room>1?'s':''} allowed (max ${MAX_PHOTOS}); extra files skipped.</div>`;}
+  note.innerHTML=note.innerHTML+`<div class="note note-info">Watermarking and uploading ${files.length} photo${files.length>1?'s':''}…</div>`;
   for(const f of files){
     try{
       const blob=await watermark(f);
@@ -432,6 +512,7 @@ async function saveListing(){
   const areaSel=document.getElementById('fArea');const areaLabel=areaId?areaSel.options[areaSel.selectedIndex].text:null;
   const rent=Math.round(parseFloat(document.getElementById('fRent').value||'0')*100);
   if(!title){note.innerHTML='<div class="note note-err">Please add a title.</div>';btn.disabled=false;btn.textContent='Save';return;}
+  if(!areaId){note.innerHTML='<div class="note note-err">Please choose the area or city.</div>';btn.disabled=false;btn.textContent='Save';return;}
   if(!rent){note.innerHTML='<div class="note note-err">Please enter the rent.</div>';btn.disabled=false;btn.textContent='Save';return;}
   const beds=parseInt(document.getElementById('fBeds').value,10);
   const dep=Math.round(parseFloat(document.getElementById('fDep').value||'0')*100);
@@ -443,6 +524,7 @@ async function saveListing(){
     agent_id:STATE.agent.id,
     market_id:document.getElementById('fMarket').value,
     area_id:areaId,area_label:areaLabel,
+    property_type:document.getElementById('fType').value,
     title,description:(document.getElementById('fDesc').value||'').trim(),
     rent_amount_cents:rent,rent_currency:rentCur,billing_period:bill,
     bedrooms:beds,bathrooms:parseInt(document.getElementById('fBaths').value,10),
@@ -498,7 +580,102 @@ async function renderProfile(body){
     <div class="logo-up"><div class="logo-prev" id="logoPrev" style="${a.logo_url?`background-image:url('${esc(a.logo_url)}')`:''}">${a.logo_url?'':initials(a.full_name||a.email)}</div>
       <label class="btn btn-ghost btn-sm">Upload logo<input type="file" accept="image/*" style="display:none" onchange="onLogo(event)"></label></div>
     <button class="btn btn-primary" style="margin-top:20px" onclick="saveProfile()" id="pSave">Save profile</button>
-  </div>`;
+  </div>
+  <div class="panel" style="max-width:560px" id="mfaPanel"><h3>Two-factor authentication</h3><div class="loading">Loading…</div></div>`;
+  renderMfa();
+}
+/* ---------- two-factor (TOTP) ---------- */
+async function renderMfa(){
+  const p=document.getElementById('mfaPanel');if(!p)return;
+  let factors;
+  try{ factors=(await db.auth.mfa.listFactors()).data; }
+  catch(e){ p.innerHTML=`<h3>Two-factor authentication</h3><div class="note note-err">Could not load 2FA status: ${esc(e.message||e)}</div>`; return; }
+  const totp=((factors&&factors.all)||[]).filter(f=>f.factor_type==='totp');
+  const verified=totp.find(f=>f.status==='verified');
+  if(verified){
+    p.innerHTML=`<h3>Two-factor authentication <span class="pill pill-active" style="margin-left:6px">On</span></h3>
+      <p class="muted" style="font-size:13px">Your account asks for a 6-digit code from your authenticator app each time you sign in.</p>
+      <div id="mfaNote"></div>
+      <button class="btn btn-ghost btn-sm" style="margin-top:12px" onclick="disable2FA('${verified.id}')">Turn off 2FA</button>`;
+  } else {
+    // clean up any stale unverified factors silently, then offer enroll
+    p.innerHTML=`<h3>Two-factor authentication <span class="pill pill-deactivated" style="margin-left:6px">Off</span></h3>
+      <p class="muted" style="font-size:13px">Add a second step at login using an authenticator app (Google Authenticator, Authy, 1Password…). Strongly recommended for partner accounts.</p>
+      <div id="mfaNote"></div>
+      <button class="btn btn-primary btn-sm" style="margin-top:12px" onclick="startEnroll2FA(${esc(JSON.stringify(totp.map(f=>f.id)))})">Enable 2FA</button>`;
+  }
+}
+async function startEnroll2FA(stale){
+  const p=document.getElementById('mfaPanel');const note=document.getElementById('mfaNote');
+  note.innerHTML='<div class="note note-info">Setting up…</div>';
+  try{
+    // remove any previous unverified factors so enroll doesn't clash
+    for(const id of (stale||[])){ try{await db.auth.mfa.unenroll({factorId:id});}catch(e){} }
+    const {data,error}=await db.auth.mfa.enroll({factorType:'totp',friendlyName:'RSA '+Date.now()});
+    if(error)throw error;
+    STATE.mfaFactorId=data.id;
+    const qr=data.totp.qr_code;const secret=data.totp.secret;
+    p.innerHTML=`<h3>Set up two-factor authentication</h3>
+      <p class="muted" style="font-size:13px">1. Scan this QR code in your authenticator app, or enter the key manually. 2. Type the 6-digit code it shows.</p>
+      <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin-top:10px">
+        <div style="background:#fff;border:1px solid var(--border);border-radius:12px;padding:10px"><img id="mfaQr" alt="QR code for your authenticator app" width="180" height="180" style="display:block"></div>
+        <div><div class="muted" style="font-size:12px">Manual key</div><code style="font-size:13px;word-break:break-all;color:var(--ink)">${esc(secret)}</code></div>
+      </div>
+      <label class="lbl">6-digit code</label><input class="inp" id="mfaCode" inputmode="numeric" maxlength="6" placeholder="123456" style="max-width:180px">
+      <div id="mfaNote"></div>
+      <div style="display:flex;gap:10px;margin-top:14px"><button class="btn btn-ghost btn-sm" onclick="renderMfa()">Cancel</button><button class="btn btn-primary btn-sm" id="mfaVerifyBtn" onclick="verify2FA()">Verify &amp; turn on</button></div>`;
+    document.getElementById('mfaQr').src=qr;
+  }catch(e){ note.innerHTML=`<div class="note note-err">${esc(e.message||e)}</div>`; }
+}
+async function verify2FA(){
+  const btn=document.getElementById('mfaVerifyBtn');const note=document.getElementById('mfaNote');
+  const code=(document.getElementById('mfaCode').value||'').trim();
+  if(!/^\d{6}$/.test(code)){note.innerHTML='<div class="note note-err">Enter the 6-digit code.</div>';return;}
+  btn.disabled=true;btn.textContent='Verifying…';
+  try{
+    const ch=await db.auth.mfa.challenge({factorId:STATE.mfaFactorId});
+    if(ch.error)throw ch.error;
+    const {error}=await db.auth.mfa.verify({factorId:STATE.mfaFactorId,challengeId:ch.data.id,code});
+    if(error)throw error;
+    await renderMfa();
+    const n=document.getElementById('mfaNote');if(n)n.innerHTML='<div class="note note-ok">Two-factor authentication is on.</div>';
+  }catch(e){ note.innerHTML=`<div class="note note-err">${esc(e.message||'Code did not match. Try the current code.')}</div>`;btn.disabled=false;btn.textContent='Verify & turn on'; }
+}
+async function disable2FA(id){
+  if(!confirm('Turn off two-factor authentication? Your account will be less protected.'))return;
+  const note=document.getElementById('mfaNote');
+  try{ const {error}=await db.auth.mfa.unenroll({factorId:id}); if(error)throw error; await renderMfa(); }
+  catch(e){ if(note)note.innerHTML=`<div class="note note-err">${esc(e.message||e)}</div>`; }
+}
+/* ---------- MFA challenge at sign-in ---------- */
+async function needsMfa(){
+  try{ const {data}=await db.auth.mfa.getAuthenticatorAssuranceLevel(); return data && data.nextLevel==='aal2' && data.nextLevel!==data.currentLevel; }
+  catch(e){ return false; }
+}
+function mfaGate(){
+  app.innerHTML=`<div class="auth-shell"><div class="auth-card">
+    <div class="eyebrow">Security check</div><h1>Enter your 6-digit code</h1>
+    <p class="sub">Open your authenticator app and type the current code for Rent Space Africa.</p>
+    <div id="authNote"></div>
+    <label class="lbl">Authentication code</label><input class="inp" id="mfaIn" inputmode="numeric" maxlength="6" placeholder="123456">
+    <button class="btn btn-primary" style="width:100%;margin-top:18px" id="mfaBtn" onclick="submitMfaGate()">Verify</button>
+    <div class="auth-switch"><b onclick="signOut()">Sign out instead</b></div>
+  </div></div>`;
+  setTimeout(()=>{const el=document.getElementById('mfaIn');if(el)el.focus();},40);
+}
+async function submitMfaGate(){
+  const btn=document.getElementById('mfaBtn');const code=(document.getElementById('mfaIn').value||'').trim();
+  if(!/^\d{6}$/.test(code)){authNote('err','Enter the 6-digit code.');return;}
+  btn.disabled=true;btn.textContent='Verifying…';
+  try{
+    const f=(await db.auth.mfa.listFactors()).data;
+    const factor=(f&&f.totp||[]).find(x=>x.status==='verified');
+    if(!factor)throw new Error('No authenticator found.');
+    const ch=await db.auth.mfa.challenge({factorId:factor.id});if(ch.error)throw ch.error;
+    const {error}=await db.auth.mfa.verify({factorId:factor.id,challengeId:ch.data.id,code});
+    if(error)throw error;
+    await boot();
+  }catch(e){ authNote('err',e.message||'Code did not match.');btn.disabled=false;btn.textContent='Verify'; }
 }
 async function onLogo(ev){
   const f=ev.target.files[0];ev.target.value='';if(!f)return;
@@ -529,7 +706,7 @@ async function saveProfile(){
 async function renderAdmin(body){
   body.innerHTML='<div class="loading">Loading admin data…</div>';
   const [{data:agents},{data:listings},{data:earnings}]=await Promise.all([
-    db.from('agents').select('id,email,full_name,company,role,status,created_at').order('created_at',{ascending:false}),
+    db.from('agents').select('id,email,full_name,company,role,status,created_at').is('deleted_at',null).order('created_at',{ascending:false}),
     db.from('listings').select('id,status',{count:'exact'}),
     db.from('earnings').select('amount_usd_cents')
   ]);
@@ -557,15 +734,22 @@ async function renderAdmin(body){
       </td></tr>`).join('')}
     </tbody></table></div>`;
 }
+async function updateAgent(id,patch){
+  const {data,error}=await db.from('agents').update(patch).eq('id',id).select('id');
+  if(error)return error.message;
+  if(!data||!data.length)return 'no permission. Sign in with the super admin account.';
+  if(patch.status!=='active'){const r=await db.from('listings').update({status:'paused'}).eq('agent_id',id).eq('status','live');if(r.error)return 'partner updated, but their listings are still live: '+r.error.message;}
+  return null;
+}
 async function setAgentStatus(id,status){
-  const {error}=await db.from('agents').update({status}).eq('id',id);
-  if(error)alert('Could not update: '+error.message); else renderTab();
+  if(status!=='active'&&!confirm('This locks the partner out of the portal and pauses their live listings. Continue?'))return;
+  const e=await updateAgent(id,{status});
+  if(e)alert('Could not finish: '+e);renderTab();
 }
 async function delAgent(id,name){
-  if(!confirm('Delete partner "'+name+'"? Their listings will be removed. This cannot be undone.'))return;
-  const {error}=await db.from('agents').update({status:'blocked',deleted_at:new Date().toISOString()}).eq('id',id);
-  if(error){alert('Could not delete: '+error.message);return;}
-  renderTab();
+  if(!confirm('Remove partner "'+name+'"? They lose access, leave this list, and their live listings are paused.'))return;
+  const e=await updateAgent(id,{status:'blocked',deleted_at:new Date().toISOString()});
+  if(e)alert('Could not finish: '+e);renderTab();
 }
 
 /* ---------- modal helpers ---------- */
@@ -573,7 +757,7 @@ function openModal(title){document.getElementById('mTitle').textContent=title;do
 function closeModal(){document.getElementById('scrim').classList.remove('on');document.getElementById('modal').classList.remove('on');STATE.editing=null;}
 
 /* expose */
-Object.assign(window,{renderAuth,doAuth,signOut,setTab,openListing,onMarket,onCounty,onPhotos,rmPhoto,saveListing,toggleLive,delListing,renderEarnings,onLogo,saveProfile,setAgentStatus,delAgent,closeModal});
+Object.assign(window,{renderAuth,doAuth,signOut,setTab,openListing,onMarket,onCounty,onPhotos,rmPhoto,saveListing,toggleLive,delListing,renderEarnings,onLogo,saveProfile,setAgentStatus,delAgent,closeModal,renderMfa,startEnroll2FA,verify2FA,disable2FA,submitMfaGate,renderLoc});
 
 db.auth.onAuthStateChange((e)=>{if(e==='SIGNED_OUT')renderAuth('login');});
 boot();
