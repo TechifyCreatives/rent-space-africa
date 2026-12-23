@@ -62,7 +62,7 @@ async function countryPage(s) {
   const some = places.slice(0, 3).join(', ');
   const faq = [
     [`How do I find a house to rent in ${c.name}?`, c.open ? `Open Rent Space Africa, choose ${c.name} and filter by area and home type. Browsing is free and the full move in cost is shown before you pay anything.` : `Rent Space Africa opens in ${c.name} as soon as partners list homes there. You can choose ${c.name} on the site today to check for new homes.`],
-    [`How do I list my vacant house in ${c.name}?`, `Create a free partner account, add photos, videos, the rent in ${c.currency_local} and the area, then publish. Agents, landlords, caretakers and property managers can all list.`],
+    [`How do I list my vacant house in ${c.name}?`, `Create a free partner account, add photos, a video, the rent in ${c.currency_local} and the area, then publish. Agents, landlords, caretakers and property managers can all list.`],
     ['How much does it cost?', 'Browsing and listing are free. Renters pay US$2 to unlock the lister\'s phone, WhatsApp and directions. Online payment is being switched on.'],
     ['How do I avoid rental scams?', 'Visit the home and confirm who you are dealing with before you pay rent or a deposit. Never send a deposit for a home you have not seen.']];
   const cards = homes.map(l => { const img = (l.photos || []).find(okUrl), loc = (l.locations && l.locations.name) || l.area_label || c.name;
@@ -75,7 +75,7 @@ async function countryPage(s) {
     body: `<div class="hero"><div class="w"><h1>${c.open ? `Homes to rent in ${n}` : `Rent Space Africa is opening in ${n}`}</h1><p>${c.open ? `Browse free, see the full move in cost in ${esc(c.currency_local)}, and deal directly with the person who listed the home.` : `Have a vacant home in ${n}? List it free now and be among the first partners renters see.`}</p><div class="row">${c.open ? `<a class="b" href="${app}">Browse homes</a><a class="b g" href="/portal.html">List a home free</a>` : `<a class="b" href="/portal.html">List a home free</a><a class="b g" href="${app}">Check for homes</a>`}</div></div></div>
 <div class="w">${homes.length ? `<section><h2>Latest homes in ${n}</h2><div class="grid">${cards}</div></section>` : ''}
 ${places.length ? `<section><h2>${counties ? 'Counties' : 'Cities'} you can list in</h2><ul class="chips">${places.map(p => `<li>${esc(p)}</li>`).join('')}</ul></section>` : ''}
-<section><h2>Agents, landlords and caretakers in ${n}</h2><p style="max-width:65ch">Listing is free. Set the rent in ${esc(c.currency_local)}, add up to 15 photos and 5 short videos, and your phone number stays private until a renter unlocks it. You earn 10% of each paid unlock on your homes once online payments are switched on.</p></section>
+<section><h2>Agents, landlords and caretakers in ${n}</h2><p style="max-width:65ch">Listing is free. Set the rent in ${esc(c.currency_local)}, add up to 15 photos and 1 short video, and your phone number stays private until a renter unlocks it. You earn 10% of each paid unlock on your homes once online payments are switched on.</p></section>
 <section><h2>Questions people ask</h2>${faq.map(([a, b]) => `<details><summary>${esc(a)}</summary><p>${esc(b)}</p></details>`).join('')}</section></div>` });
 }
 
